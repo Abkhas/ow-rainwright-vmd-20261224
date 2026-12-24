@@ -96,3 +96,49 @@ body.shot-cart #minimap{width:138px;height:85px;bottom:14px;right:12px}
 #dialogue{width:690px;bottom:24px;padding:10px 16px}
 #dlgText{font-size:18.5px}
 #dlgChoices .card{min-width:200px;padding:6px 10px}
+
+/* polish8 (verdict: banner dominates / HUD buries world vs rival edge HUD;
+   map "small schematic over a text log"; depth "asserted in counters"):
+   banner shrunk into an edge quest checklist, clock+stamina+minimap cluster
+   top-right, map fills its shot with planner text cut. */
+#quest,#edge{display:none}
+body.shot-cover #banner,body.shot-cart #banner{display:none}
+body.shot-cover #quest,body.shot-cart #quest{display:block;position:absolute;top:10px;left:12px;
+ background:rgba(38,26,14,.82);border:2px solid #f0b83a;border-radius:11px;color:#ffe9bd;
+ padding:7px 13px 8px;line-height:1.32;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#quest b{display:block;font-size:16px;letter-spacing:1px;color:#ffd23a}
+#quest span{display:block;font-size:15px;font-weight:bold;white-space:nowrap}
+body.shot-cover #edge,body.shot-cart #edge{display:block;position:absolute;top:10px;right:12px;width:196px;
+ background:rgba(38,26,14,.82);border:2px solid #c9a86a;border-radius:11px;color:#ffe9bd;
+ padding:6px 11px 8px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#clock{font-size:13px;font-weight:bold;letter-spacing:.6px;text-align:center}
+#clock b{display:block;font-size:21px;color:#ff9a5a;letter-spacing:.4px;line-height:1.15}
+.bar{position:relative;height:15px;background:rgba(0,0,0,.55);border:1px solid #c9a86a;border-radius:8px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:78%;background:linear-gradient(90deg,#7dc24e,#b8e05a)}
+.bar.water i{width:62%;background:linear-gradient(90deg,#1c8cc0,#5ac8f0)}
+.bar em{position:absolute;inset:0;font-style:normal;font-size:10.5px;font-weight:bold;letter-spacing:1px;
+ color:#fff3d6;text-align:center;line-height:15px;text-shadow:0 1px 2px #000}
+body.shot-cover #compass,body.shot-cart #compass{top:10px;font-size:13px;padding:3px 13px}
+body.shot-cover #minimap{display:block;top:132px;right:12px;bottom:auto;width:196px;height:121px;
+ border-width:2px;border-radius:11px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+body.shot-cart #minimap{top:132px;right:12px;bottom:auto;width:196px;height:121px}
+body.shot-cart #contract{top:auto;bottom:12px;right:12px}
+body.shot-cover #counts{font-size:14px;padding:4px 13px}
+body.shot-cover #cards{bottom:36px}
+/* map shot: the map IS the shot — planner cut to one strip, no text log */
+#mapOverlay{padding:8px 12px;gap:6px}
+#mapOverlay h1{font-size:22px;letter-spacing:3px}
+#schedule,#proof{display:none}
+#planner{gap:10px}
+.plan{min-width:300px;padding:4px 14px 5px}
+.plan b{font-size:15px}.plan .price{font-size:21px}.plan small{display:inline;font-size:13.5px;margin-left:8px}
+
+/* polish8 r2 eye-fix: edge cluster no wrap/overlap, cart shot HUD lighter */
+body.shot-cover #edge,body.shot-cart #edge{width:214px}
+#clock{white-space:nowrap;font-size:12.5px}
+#clock b{white-space:nowrap;font-size:20px}
+body.shot-cover #minimap,body.shot-cart #minimap{top:126px;width:214px;height:132px}
+body.shot-cart #quest{display:none}
+
+/* polish8 r3 eye-fix: clock fits edge panel */
+#clock b{font-size:17.5px}

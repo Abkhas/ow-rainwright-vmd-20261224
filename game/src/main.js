@@ -71,9 +71,9 @@ if(shot==='cover'){
   // mid-stride on the orange route, towing the raining cloud by kite-lines,
   // sail-cart rolling beside/behind him — foot AND vehicle traversal in one
   // acting shot, rain cone over the terrace ahead, Sun-Bell on the horizon.
-  state.mode='foot'; state.cartX=-68; state.cartDir=1;
-  cart.group.scale.setScalar(1.35);
-  state.player.set(-88,1.6,51); state.yaw=Math.PI/2; state.pitch=0.10;
+  state.mode='foot'; state.cartX=-38; state.cartDir=1;
+  cart.group.scale.setScalar(1.45);
+  state.player.set(-92,1.6,51); state.yaw=Math.PI/2; state.pitch=0.10;
   state.walkT=0.95; // frozen mid-stride: legs split, arms opposed
   state.cloud.set(-6,52,-8); cloud.group.scale.setScalar(1.5); state.contractLock=true;
   state.bannerLock=true;
@@ -86,12 +86,28 @@ if(shot==='cover'){
   lantern.add(lampBall);
   lantern.add(RW.cone(0.95,0.7,0x5a3d22,0,0.85,0,8));
   lantern.position.set(2.1,2.9,0.9); player.add(lantern);
-  document.getElementById('banner').textContent=
-    'MAIN TASK 3/7 — RAIN SUNSTEP BEFORE THE BELL · 04:30 · 40 SEED AT RISK';
+  document.getElementById('banner').textContent='04:30 TO THE SUN-BELL';
   document.getElementById('counts').textContent=
     'WASD WALK · E SAIL-CART · M MAP · 6 DISTRICTS · 18 LANDMARKS · 36 PLOTS · 24 CONTRACTS';
-  // rival small in distance racing same way
-  npcs[8].fig.position.set(6,7,30); npcs[8].fig.rotation.y=Math.PI/2;
+  // polish8 depth in-world (verdict: depth "asserted in counters and a modal
+  // panel rather than shown in world interaction"): rival Vey racing the same
+  // route ahead, farmer Pell hoeing a cracked thirsty plot beside the road.
+  npcs[8].fig.scale.setScalar(2.0);
+  npcs[8].fig.position.set(-58,1.6,45); npcs[8].fig.rotation.y=Math.PI/2;
+  npcs[6].fig.scale.setScalar(1.4);
+  npcs[6].fig.position.set(-47,1.6,63); npcs[6].fig.rotation.y=-2.2;
+  RW.walkPose(npcs[6].fig,0.4,0.25);
+  npcs[6].fig.userData.armR.rotation.x=-1.9; // hoe raised over the dry plot
+  npcs[6].fig.userData.armL.rotation.x=-0.7;
+  // cracked thirsty plot: pale slab, dark crack furrows, wilted sprouts,
+  // a dry irrigation channel running to it from the road
+  var plot=new THREE.Group();
+  plot.add(RW.box(30,1.1,17,0xc8a468,0,0,0));
+  for(var fi=0;fi<5;fi++) plot.add(RW.box(27,0.35,1.1,0x6a4a26,0,0.65,-6.4+fi*3.2));
+  for(var wi=0;wi<14;wi++){ var sprout=RW.cone(0.85,2.6,wi%3?0xd8c05a:0xa8a83e,
+    -12+(wi*1.85)%25,1.7,-6+(wi*2.7)%12,5); sprout.rotation.z=0.5; plot.add(sprout); }
+  plot.add(RW.box(3.2,0.5,26,0x8a6a42,10,0.3,20)); // dry channel to the road
+  plot.position.set(-36,1.0,71); plot.rotation.y=-0.3; scene.add(plot);
 }
 // input
 addEventListener('keydown',function(e){
@@ -164,6 +180,7 @@ function animate(){
   // NPCs walk their yards; rival races east
   npcs.forEach(function(n,i){
     if(shot==='interior'&&i===0) return;
+    if(shot==='cover'&&i===6) return; // farmer staged hoeing the dry plot
     if(n.def.rival&&shot!=='cover'){
       n.fig.position.x=-60+((state.rivalT*22)%260); n.fig.position.z=-14;
       n.fig.position.y=15; n.fig.rotation.y=Math.PI/2; RW.walkPose(n.fig,t*10,0.7); return;
@@ -188,7 +205,7 @@ function animate(){
     // south-west, behind-left of the on-foot Rainwright, looking north-east
     // down the route: cart beside him, cloud cone + Sun-Bell ahead, river
     // only a wedge at the right edge
-    camera.position.set(-116,17,70); camera.lookAt(-34,11,28);
+    camera.position.set(-118,18.5,72); camera.lookAt(-32,10.5,26);
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
     var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;
