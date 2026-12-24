@@ -99,10 +99,10 @@ RW.updateLabels = function(camera,state){
     var el=RW._labelEls[i];
     var dist=Math.round(Math.hypot(L.x-state.player.x,L.z-state.player.z)*2.42);
     v.set(L.x,L.y+21,L.z).project(camera);
-    if(order.indexOf(i)>2||state.inside||v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05||dist>1500){ el.style.display='none'; return; }
+    if(order.indexOf(i)>0||state.inside||v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05||dist>1500){ el.style.display='none'; return; }
     el.style.display='block';
     el.style.left=((v.x*0.5+0.5)*innerWidth)+'px';
-    var topPx=(-v.y*0.5+0.5)*innerHeight; if(topPx<158){el.style.display='none';return;}
+    var topPx=(-v.y*0.5+0.5)*innerHeight; if(topPx<196){el.style.display='none';return;}
     el.style.top=topPx+'px';
     el.innerHTML=L.name+' <small>'+dist.toLocaleString()+' m</small>';
     el.style.opacity=dist<260?1:dist<700?0.92:0.55;

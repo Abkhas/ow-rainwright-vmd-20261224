@@ -16,7 +16,7 @@ RW.figure = function(coat,hat,scale){
   g.add(armL); g.add(armR);
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.78,12,10),RW.mat(0xe8b088));
   head.position.y=6.9; head.castShadow=true; g.add(head);
-  var brim=RW.cyl(1.95,1.95,0.18,hat,0,7.45,0,14); g.add(brim);
+  var brim=RW.cyl(1.5,1.5,0.18,hat,0,7.45,0,14); g.add(brim);
   g.add(RW.cyl(0.85,0.95,0.9,hat,0,7.95,0,12));
   g.add(RW.box(1.1,1.5,0.5,0x8a5a2b,0,4.7,-1.05)); // seed satchel
   var scarf=RW.box(0.5,2.2,0.18,0xc02a20,0.85,5.2,-1.1); scarf.rotation.x=0.55; scarf.rotation.z=-0.25; g.add(scarf);
@@ -35,7 +35,7 @@ RW.buildCloud = function(scene){
   var puffs=[[0,0,0,9],[8,1,2,7],[-8,0.5,-1,7.5],[4,3,-4,6],[-4,3.4,4,6.5],[12,-0.5,-3,5],[-13,-0.5,3,5.5],[0,-2.5,0,8]];
   puffs.forEach(function(p,i){
     var m=new THREE.Mesh(new THREE.SphereGeometry(p[3],14,11),
-      new THREE.MeshStandardMaterial({color:p[1]<0?0xc4d6e8:(i%2?0xfff6e8:0xeaf2fa),roughness:1,flatShading:true,emissive:p[1]<0?0x6a86a4:0xc8a878,emissiveIntensity:0.40}));
+      new THREE.MeshStandardMaterial({color:p[1]<0?0xe2eef8:(i%2?0xfff6e8:0xeaf2fa),roughness:1,flatShading:true,emissive:p[1]<0?0xa8c4dc:0xc8a878,emissiveIntensity:0.55}));
     m.position.set(p[0],p[1],p[2]); m.scale.y=0.62; m.castShadow=true; g.add(m);
   });
   // rain cone

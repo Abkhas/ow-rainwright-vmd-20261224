@@ -49,8 +49,8 @@ document.getElementById('schedule').textContent=
 // shot staging
 if(shot==='map'){ document.getElementById('mapOverlay').style.display='flex'; }
 if(shot==='interior'){
-  state.inside=true; state.player.set(-48,10,150); hemi.intensity=1.15; sun.intensity=1.2;
-  keeper.scale.setScalar(1.85); keeper.position.set(-50,10.5,141); warm.position.set(-48,24,150); warm.intensity=4.6; keeper.rotation.y=0.25;
+  state.inside=true; state.player.set(-48,10,150); hemi.intensity=1.4; sun.intensity=1.2;
+  keeper.scale.setScalar(1.85); keeper.position.set(-50,10.5,141); warm.position.set(-48,24,150); warm.intensity=6.5; keeper.rotation.y=0.25;
   RW.walkPose(keeper,0.7,0.15);
   keeper.userData.armR.rotation.x=-1.15; keeper.userData.armR.rotation.z=-0.85; // pointing at the price board
   document.getElementById('dialogue').style.display='block';
