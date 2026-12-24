@@ -61,3 +61,6 @@ body.shot-interior #minimap,body.shot-interior #counts,body.shot-interior #help{
 body.shot-cart #cards{display:none}
 body.shot-cover #contract{display:none}
 body.shot-map #compass,body.shot-interior #compass,body.shot-map #sunbell,body.shot-interior #sunbell{display:none}
+body.shot-cover #chip small{display:none}
+body.shot-cover #labels{display:none}
+body.shot-cover #chip{top:98px;font-size:18px;padding:8px 14px}

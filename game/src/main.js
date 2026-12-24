@@ -66,7 +66,7 @@ if(shot==='cart'){
 }
 if(shot==='cover'){
   state.player.set(-142,17.5,36); state.yaw=1.92; state.pitch=0.10;
-  state.cloud.set(-60,50,-10); cloud.group.scale.setScalar(1.45); state.contractLock=true;
+  state.cloud.set(-64,52,-14); cloud.group.scale.setScalar(1.45); state.contractLock=true;
   // rival small in distance racing same way
   npcs[8].fig.position.set(-38,13.5,-16); npcs[8].fig.rotation.y=Math.PI/2;
 }
@@ -116,7 +116,7 @@ function animate(){
   cloud.group.position.copy(state.cloud);
   cloud.group.position.y+=Math.sin(t*0.7)*0.8;
   cloud.group.scale.setScalar(state.split?1.1:1.45);
-  cloud.cone.material.opacity=state.water>0?(state.storm>0?0.42:0.30):0.03;
+  cloud.cone.material.opacity=state.water>0?(state.storm>0?0.46:0.38):0.03;
   cloud.rain.visible=state.water>0;
   cloud.rain.position.y=-((t*26)%8);
   cloud.shadow.position.set(state.cloud.x+14,1.6,state.cloud.z+8);
