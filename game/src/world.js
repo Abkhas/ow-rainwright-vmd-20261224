@@ -95,18 +95,18 @@ RW.buildWorld = function(scene){
     side:THREE.BackSide,depthWrite:false,
     vertexShader:'varying vec3 vP; void main(){vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'varying vec3 vP; void main(){float h=normalize(vP).y*0.5+0.5;'+
-      'vec3 top=vec3(0.17,0.43,0.80); vec3 mid=vec3(0.98,0.71,0.43); vec3 low=vec3(1.0,0.55,0.27);'+
-      'vec3 c=h>0.50?mix(mid,top,smoothstep(0.50,0.92,h)):mix(low,mid,smoothstep(0.06,0.50,h)); gl_FragColor=vec4(c,1.0);}'
+      'vec3 top=vec3(0.10,0.32,0.72); vec3 mid=vec3(0.96,0.62,0.34); vec3 low=vec3(0.98,0.47,0.22);'+
+      'vec3 c=h>0.54?mix(mid,top,smoothstep(0.54,0.88,h)):mix(low,mid,smoothstep(0.10,0.54,h)); gl_FragColor=vec4(c,1.0);}'
   }));
   scene.add(sky);
   // distant mountains
   for(var i=0;i<26;i++){
     var a=i/26*Math.PI*2, r=640+((i*73)%140);
     var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x4663a8:0x64479e,Math.cos(a)*r,30,Math.sin(a)*r-80,10);
-    m.material=RW.tmat('stone',i%2?0x6d84c8:0x7d68b8,6,4);
+    m.material=RW.tmat('stone',i%2?0x55639e:0x63548e,6,4); m.material.fog=false;
     m.castShadow=false; scene.add(m);
     var cap=RW.cone(26,34,0xf4f0e6,Math.cos(a)*r,30+((120+((i*53)%110))/2)-8,Math.sin(a)*r-80,10);
-    cap.castShadow=false; scene.add(cap);
+    cap.material.fog=false; cap.castShadow=false; scene.add(cap);
   }
   // low sun disc + glow on the eastern horizon (golden hour)
   var sunDisc=new THREE.Mesh(new THREE.CircleGeometry(46,28),
@@ -116,13 +116,14 @@ RW.buildWorld = function(scene){
     new THREE.MeshBasicMaterial({color:0xff9a3a,transparent:true,opacity:0.35,fog:false}));
   sunGlow.position.set(770,120,-338); sunGlow.lookAt(0,40,0); scene.add(sunGlow);
   // THE SUN-BELL: colossal bell arch over Sunstep, the horizon landmark
-  var bell=new THREE.Group(); bell.position.set(214,2,-18); bell.scale.setScalar(1.38);
+  var bell=new THREE.Group(); bell.position.set(214,2,-18); bell.scale.setScalar(1.58);
   bell.add(RW.tbox(13,86,13,'stone',0xf2dfc0,-24,43,0)); bell.add(RW.tbox(13,86,13,'stone',0xe8d2a8,24,43,0));
   bell.add(RW.box(13,86,13,0xd8543a,-24,43,0)); // warm stripe tower (overdrawn thin below)
   bell.children[2].scale.set(1.02,1,0.18); bell.children[2].position.z=6.8;
   bell.add(RW.box(74,11,15,0x8c4a2a,0,90,0));
   var bellRoof=RW.cone(34,26,0xb5522f,0,108,0,4); bellRoof.material=RW.tmat('roof',0xd8a888,8,3); bellRoof.rotation.y=Math.PI/4; bellRoof.scale.z=0.42; bell.add(bellRoof);
-  var bigBell=RW.cyl(4.5,10.5,17,0xf0b83a,0,74,0,14); bell.add(bigBell);
+  var bigBell=RW.cyl(4.5,10.5,17,0xf0b83a,0,74,0,14);
+  bigBell.material=new THREE.MeshStandardMaterial({color:0xf0b83a,emissive:0xcc7a10,emissiveIntensity:0.55,roughness:0.35,metalness:0.4}); bell.add(bigBell);
   bell.add(RW.cyl(11.5,12.5,2.4,0xd89a26,0,65.5,0,14));
   bell.add(RW.box(3,14,3,0x5a3d22,0,88,0));
   [-24,24].forEach(function(bx){ for(var wy=0;wy<4;wy++)
@@ -143,24 +144,24 @@ RW.buildWorld = function(scene){
   // one acting shot; the ribbon must read at 384px.
   var routePts=[[-175,2.3,56],[-95,2.3,56],[0,2.3,56],[90,2.6,54],
     [155,9,32],[198,26.5,-15]];
-  var routeMat=new THREE.MeshStandardMaterial({color:0xe86a12,emissive:0xb84a08,
-    emissiveIntensity:0.9,roughness:0.6});
+  var routeMat=new THREE.MeshStandardMaterial({color:0xc85a18,emissive:0x8a3c08,
+    emissiveIntensity:0.38,roughness:0.75});
   for(var rp=0;rp<routePts.length-1;rp++){
     var A=routePts[rp],B=routePts[rp+1];
     var dx=B[0]-A[0],dz=B[2]-A[2],len=Math.hypot(dx,dz);
-    var seg=new THREE.Mesh(new THREE.BoxGeometry(len,0.55,5.8),routeMat);
+    var seg=new THREE.Mesh(new THREE.BoxGeometry(len,0.55,4.6),routeMat);
     seg.position.set((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);
     seg.rotation.y=-Math.atan2(dz,dx); seg.rotation.z=Math.atan2(B[1]-A[1],len);
     seg.receiveShadow=true; scene.add(seg);
     var disc=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,0.6,14),
-      new THREE.MeshStandardMaterial({color:0xffb03a,emissive:0xd87a10,emissiveIntensity:1.0}));
+      new THREE.MeshStandardMaterial({color:0xe89a34,emissive:0xb8640c,emissiveIntensity:0.45}));
     disc.position.set(B[0],B[1]+0.1,B[2]); scene.add(disc);
   }
   // valley floor + river
   // polish9 terrain gradient: dark rich foreground -> warm hazed distance
   var floorGeo=new THREE.PlaneGeometry(620,300,72,36);
   var fpos=floorGeo.attributes.position, fcols=[];
-  var cNear=new THREE.Color(0x4e7d30), cFar=new THREE.Color(0xa8a85e), cEast=new THREE.Color(0xb8863a);
+  var cNear=new THREE.Color(0x3d6b28), cFar=new THREE.Color(0x8a9a6a), cEast=new THREE.Color(0xa87a3e);
   for(var fv=0;fv<fpos.count;fv++){
     var fz=-fpos.getY(fv), fx=fpos.getX(fv); // plane local y -> world -z
     var fc=cNear.clone().lerp(cFar,Math.max(0,Math.min(1,(70-fz)/220)));
@@ -180,7 +181,7 @@ RW.buildWorld = function(scene){
     {map:RW.tex('grass',46,22),vertexColors:true,roughness:0.95}));
   floor.rotation.x=-Math.PI/2; floor.position.y=-1.9; floor.receiveShadow=true; scene.add(floor);
   var river=new THREE.Mesh(new THREE.PlaneGeometry(600,26),
-    new THREE.MeshStandardMaterial({map:RW.tex('water',30,2),color:0xbfe0f2,roughness:0.22,metalness:0.12,transparent:true,opacity:0.96}));
+    new THREE.MeshStandardMaterial({map:RW.tex('water',30,2),color:0x7fb8dc,roughness:0.18,metalness:0.18,transparent:true,opacity:0.97}));
   river.rotation.x=-Math.PI/2; river.position.set(0,0.4,88); river.receiveShadow=true; scene.add(river);
   anim.river=river;
   for(i=0;i<40;i++){ var foam=RW.box(3+((i*13)%5),0.12,0.7,0xdff4ff,-290+i*15,0.55,80+((i*29)%16));

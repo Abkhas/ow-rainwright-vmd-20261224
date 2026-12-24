@@ -8,20 +8,22 @@ var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.18;
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xf2c184,240,1150); // polish9 aerial perspective: distance hazes warm
+scene.fog=new THREE.Fog(0xc9a58e,190,980); // polish12 aerial perspective: cool mauve haze, distance separates
 var camera=new THREE.PerspectiveCamera(58,1,0.1,2000);
 function resize(){ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
 // golden-hour light
-var sun=new THREE.DirectionalLight(0xffc878,1.9);
-sun.position.set(-260,300,180); sun.castShadow=true;
+var sun=new THREE.DirectionalLight(0xffb060,2.15);
+sun.position.set(300,165,-150); sun.castShadow=true; // polish12 low eastern sun: modelling + long shadows
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-330; sun.shadow.camera.right=330;
-sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100;
+sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100; sun.shadow.bias=-0.0006;
 scene.add(sun);
-var hemi=new THREE.HemisphereLight(0x9fd0ff,0x7a5a34,0.88); scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0x8fb8e8,0x5a4630,0.68); scene.add(hemi);
+var fill=new THREE.DirectionalLight(0xffe0b8,0.52); fill.position.set(-200,120,260); scene.add(fill); // polish12 soft fill, no shadow
 var warm=new THREE.PointLight(0xffb84a,1.1,90); warm.position.set(-48,26,150); scene.add(warm);
 
 var anim=RW.buildWorld(scene);
@@ -135,6 +137,18 @@ if(shot==='cover'){
     var reed=RW.cone(0.5,4.2+((rd2*13)%4)*0.9,rd2%2?0x3a7d5a:0x5a9e4a,-44+rd2*5.4,2.4,77.5+((rd2*7)%4),6);
     reed.rotation.z=((rd2%5)-2)*0.07; scene.add(reed);
   }
+  // polish12 foreground framing: near-camera dark silhouettes in the two
+  // bottom corners so the frame has a true near plane in front of the hero
+  var fgPine=new THREE.Group(); fgPine.position.set(-114,2,52);
+  fgPine.add(RW.cyl(0.4,0.7,11,0x3a2a1a,0,4.5,0,7));
+  for(var ft=0;ft<3;ft++){ var fc2=RW.cone(3.8-ft*0.95,6.5,0x1e4d2e,0,8.5+ft*3.4,0,10);
+    fc2.material=RW.tmat('grass',0x2a5d38,3,2); fgPine.add(fc2); }
+  scene.add(fgPine);
+  scene.add(RW.rock(2.6,-121,1.0,60,0x6a655c)); scene.add(RW.rock(1.7,-116,0.7,63,0x7a7468));
+  scene.add(RW.rock(2.4,-70,0.8,78,0x6a655c));
+  for(var fr=0;fr<9;fr++){ var reed2=RW.cone(0.55,7.5+((fr*13)%4)*1.4,fr%2?0x24543c:0x2e6d46,
+      -72+fr*1.9,3.4,76-((fr*7)%3),6);
+    reed2.rotation.z=((fr%5)-2)*0.08; scene.add(reed2); }
   // far tree line north, hazed by fog into the background layer
   for(var ti=0;ti<16;ti++){
     var far=RW.cone(7+((ti*13)%5),22+((ti*17)%10),ti%2?0x2e6d4a:0x3a7d5a,-240+ti*32,10,-88-((ti*19)%22),9);
