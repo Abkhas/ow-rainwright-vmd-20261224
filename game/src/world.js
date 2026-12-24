@@ -103,10 +103,10 @@ RW.buildWorld = function(scene){
   for(var i=0;i<26;i++){
     var a=i/26*Math.PI*2, r=640+((i*73)%140);
     var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x4663a8:0x64479e,Math.cos(a)*r,30,Math.sin(a)*r-80,10);
-    m.material=RW.tmat('stone',i%2?0x55639e:0x63548e,6,4); m.material.fog=false;
+    m.material=RW.tmat('stone',i%2?0x55639e:0x63548e,6,4); // polish14: fogged horizon, mountains stop competing with the route
     m.castShadow=false; scene.add(m);
     var cap=RW.cone(26,34,0xf4f0e6,Math.cos(a)*r,30+((120+((i*53)%110))/2)-8,Math.sin(a)*r-80,10);
-    cap.material.fog=false; cap.castShadow=false; scene.add(cap);
+    cap.castShadow=false; scene.add(cap);
   }
   // low sun disc + glow on the eastern horizon (golden hour)
   var sunDisc=new THREE.Mesh(new THREE.CircleGeometry(46,28),

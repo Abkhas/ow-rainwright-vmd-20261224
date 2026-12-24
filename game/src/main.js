@@ -73,13 +73,13 @@ if(shot==='cover'){
   // mid-stride on the orange route, towing the raining cloud by kite-lines,
   // sail-cart rolling beside/behind him — foot AND vehicle traversal in one
   // acting shot, rain cone over the terrace ahead, Sun-Bell on the horizon.
-  state.mode='foot'; state.cartX=-28; state.cartDir=1;
-  cart.group.scale.setScalar(1.7);
-  state.player.set(-94,1.6,52); state.yaw=Math.PI/2; state.pitch=0.10;
+  state.mode='foot'; state.cartX=-12; state.cartDir=1;
+  cart.group.scale.setScalar(1.35);
+  state.player.set(-112,1.6,54); camera.fov=62; camera.updateProjectionMatrix(); state.yaw=Math.PI/2; state.pitch=0.10;
   state.walkT=0.95; // frozen mid-stride: legs split, arms opposed
-  state.cloud.set(8,58,-16); cloud.group.scale.setScalar(1.65); state.contractLock=true;
+  state.cloud.set(-22,55,16); cloud.group.scale.setScalar(1.9); state.contractLock=true;
   state.bannerLock=true;
-  player.scale.setScalar(2.78);
+  player.scale.setScalar(2.35);
   // lantern in the swinging hand: a traveller crossing the world on foot
   var lantern=new THREE.Group();
   lantern.add(RW.cyl(0.1,0.1,1.6,0x3a2a18,0,0.9,0,6));
@@ -94,13 +94,14 @@ if(shot==='cover'){
   staff.add(RW.box(0.08,1.5,0.5,0xc02a20,-0.4,4.1,0));
   staff.position.set(1.75,3.4,0.7); staff.rotation.z=0.16; player.add(staff);
   document.getElementById('banner').textContent='04:30 TO THE SUN-BELL';
+  document.getElementById('compass').innerHTML='<span id="compassMark">\u25c6 SUN-BELL 640 m \u2192</span>';
   document.getElementById('counts').textContent=
     '6 DISTRICTS · 36 PLOTS · 24 CONTRACTS';
   // polish8 depth in-world (verdict: depth "asserted in counters and a modal
   // panel rather than shown in world interaction"): rival Vey racing the same
   // route ahead, farmer Pell hoeing a cracked thirsty plot beside the road.
-  npcs[8].fig.scale.setScalar(2.0);
-  npcs[8].fig.position.set(-12,1.6,43); npcs[8].fig.rotation.y=Math.PI/2;
+  npcs[8].fig.scale.setScalar(2.3);
+  npcs[8].fig.position.set(-46,1.6,50); npcs[8].fig.rotation.y=Math.PI/2;
   npcs[6].fig.scale.setScalar(1.4);
   npcs[6].fig.position.set(-47,1.6,63); npcs[6].fig.rotation.y=-2.2;
   RW.walkPose(npcs[6].fig,0.4,0.25);
@@ -139,7 +140,7 @@ if(shot==='cover'){
   }
   // polish12 foreground framing: near-camera dark silhouettes in the two
   // bottom corners so the frame has a true near plane in front of the hero
-  var fgPine=new THREE.Group(); fgPine.position.set(-114,2,52);
+  var fgPine=new THREE.Group(); fgPine.position.set(-126,2,40); fgPine.scale.setScalar(0.72);
   fgPine.add(RW.cyl(0.4,0.7,11,0x3a2a1a,0,4.5,0,7));
   for(var ft=0;ft<3;ft++){ var fc2=RW.cone(3.8-ft*0.95,6.5,0x1e4d2e,0,8.5+ft*3.4,0,10);
     fc2.material=RW.tmat('grass',0x2a5d38,3,2); fgPine.add(fc2); }
@@ -207,7 +208,7 @@ function animate(){
   // cloud + lines + shadow
   cloud.group.position.copy(state.cloud);
   cloud.group.position.y+=Math.sin(t*0.7)*0.8;
-  cloud.group.scale.setScalar(state.split?1.15:1.55);
+  cloud.group.scale.setScalar(shot==='cover'?1.9:(state.split?1.15:1.55));
   cloud.cone.material.opacity=state.water>0?(shot==='cover'?0.62:(state.storm>0?0.46:0.38)):0.03;
   cloud.rain.visible=state.water>0;
   cloud.rain.position.y=-((t*26)%8);
@@ -251,7 +252,7 @@ function animate(){
     // south-west, behind-left of the on-foot Rainwright, looking north-east
     // down the route: cart beside him, cloud cone + Sun-Bell ahead, river
     // only a wedge at the right edge
-    camera.position.set(-125,12.5,80); camera.lookAt(-16,15,14); // polish10 closer: hero figure dominates, valley behind
+    camera.position.set(-146,20,84); camera.lookAt(8,15,4); // polish14: on the road axis - one orange route vanishing to the Sun-Bell, hero left-third, cloud+rival on the route, river only a corner wedge
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
     var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;
