@@ -26,7 +26,7 @@ RW.tex=function(kind,rx,ry){
   function speck(n,cols,s0,s1){ for(var i=0;i<n;i++){ g.fillStyle=cols[(R()*cols.length)|0];
     var s=s0+R()*(s1-s0); g.fillRect(R()*256,R()*256,s,s*(0.4+R())); } }
   if(kind==='grass'){ g.fillStyle='#7fae4a'; g.fillRect(0,0,256,256);
-    speck(260,['#6a9a3a','#8fbc54','#5d8c34','#a4c464','#74963e'],8,34);
+    speck(340,['#557f2e','#a8cc62','#486e26','#c8d878','#7fae4a','#b8a84e'],10,52);
     speck(1500,['#557f2e','#97c25c','#c2d47a','#4a7028'],1,3);
     g.strokeStyle='rgba(70,110,40,.55)'; for(var i=0;i<420;i++){ var x=R()*256,y=R()*256;
       g.beginPath(); g.moveTo(x,y); g.lineTo(x+(R()*4-2),y-4-R()*6); g.stroke(); } }
@@ -166,6 +166,8 @@ RW.buildWorld = function(scene){
     var fz=-fpos.getY(fv), fx=fpos.getX(fv); // plane local y -> world -z
     var fc=cNear.clone().lerp(cFar,Math.max(0,Math.min(1,(70-fz)/220)));
     fc.lerp(cEast,Math.max(0,Math.min(1,(fx-60)/300))*0.35);
+    var fn=Math.sin(fx*0.23+fz*0.31)*Math.sin(fx*0.07-fz*0.19);
+    fc.offsetHSL(fn*0.025,fn*0.08,fn*0.055);
     fcols.push(fc.r,fc.g,fc.b);
   }
   for(var fv2=0;fv2<fpos.count;fv2++){
@@ -197,7 +199,7 @@ RW.buildWorld = function(scene){
   // districts: stepped terraces
   RW.DISTRICTS.forEach(function(d,di){
     for(var s=0;s<4;s++){
-      var t=RW.tbox(86-s*7,5,64-s*7,'grass',[0x9fc47a,0xc4dc8a,0x8fbc8a,0xd8d88a,0xe0bc7a,0xc8a878][di],d.x,d.y-8+s*2.6,d.z); if(s%2)t.material.color.offsetHSL(0,0.02,0.04);
+      var t=RW.tbox(86-s*7,5,64-s*7,'grass',[0xb8d88a,0xd8e89a,0xa8cc8a,0xe8e09a,0xf0cc8a,0xdcbc8a][di],d.x,d.y-8+s*2.6,d.z); t.material.color.offsetHSL((s-1.5)*0.012,0.03,(s%2?0.075:-0.045));
       scene.add(t);
       var wall=RW.tbox(86-s*7,1.6,1.4,'stone',0xd8c8a4,d.x,d.y-5.6+s*2.6,d.z+(64-s*7)/2);
       scene.add(wall);
@@ -254,6 +256,55 @@ RW.buildWorld = function(scene){
       scene.add(RW.cyl(0.16,0.16,9,0x7a5a34,bx,d.y+3.5,bz,6));
       var ban=RW.box(3.4,1.5,0.12,[0xe8a33a,0x2e9db8,0xd8543a,0x7dc24e][(b+di)%4],bx+1.8,d.y+7,bz);
       scene.add(ban); anim.banners.push(ban);
+    }
+  });
+  // polish13 terrain breakup (verdict: "terrain reads as green squares"):
+  // patchwork field ellipses in varied tones, dirt paths, hedgerow lines,
+  // crop stripes and ponds laid over the flat terrace slabs.
+  RW.DISTRICTS.forEach(function(d,di){
+    var tones=[0x86b84a,0xb8cc5e,0xd8c86a,0xe0d088,0x9ec85a,0xc8a85e,0x74a84e,0xe8c878];
+    for(var pf=0;pf<30;pf++){
+      var px=d.x-30+((pf*37+di*17)%60), pz=d.z-19+((pf*29+di*11)%38);
+      var patch=new THREE.Mesh(new THREE.CircleGeometry(6.5+((pf*13)%8),9),
+        RW.tmat(pf%5===4?'dirt':'grass',tones[(pf+di)%8],2,2));
+      patch.rotation.x=-Math.PI/2; patch.rotation.z=pf*0.7;
+      patch.scale.set(1.9+((pf*7)%3)*0.5,0.85,1);
+      patch.position.set(px,d.y+2.42+pf*0.004,pz);
+      patch.receiveShadow=true; scene.add(patch);
+    }
+    // crop stripes: alternating gold/green rows on one flank
+    for(var cs=0;cs<6;cs++){
+      var stripe=RW.box(38,0.3,2.3,cs%2?0xe8cc72:0x86b84a,d.x-14,d.y+2.55,d.z-15+cs*2.6);
+      stripe.rotation.y=0.06*(di%2?1:-1); stripe.castShadow=false; scene.add(stripe);
+    }
+    // winding dirt path across the terrace to the houses
+    for(var dp=0;dp<7;dp++){
+      var seg2=RW.tbox(9,0.24,3.4,'dirt',0xe2c892,d.x-27+dp*9,d.y+2.58,d.z+13+Math.sin(dp*1.1+di)*4);
+      seg2.rotation.y=Math.cos(dp*1.1+di)*0.35; seg2.castShadow=false; scene.add(seg2);
+    }
+    // hedgerow: dark knobbly line along the south terrace edge
+    for(var hg=0;hg<11;hg++){
+      var hedge=new THREE.Mesh(new THREE.SphereGeometry(1.5+((hg*7+di)%3)*0.4,8,6),
+        RW.tmat('grass',[0x2e5d2e,0x3a6d34,0x2a5d3e][hg%3],2,2));
+      hedge.position.set(d.x-30+hg*6,d.y+3.1,d.z+20.5-((hg*13)%3));
+      hedge.scale.y=0.66; hedge.castShadow=true; scene.add(hedge);
+    }
+    // field bands wrapping the south slab face (kills the square read)
+    for(var fb=0;fb<5;fb++){
+      var band=RW.tbox(15+((fb*7+di)%3)*4,3.2,0.5,fb%2?'grass':'dirt',
+        [0xa8b84a,0xd8bc72,0x86b84a,0xc8a85e,0x9ec85a][(fb+di)%5],
+        d.x-30+fb*15,d.y-0.6,d.z+32.2);
+      band.castShadow=false; scene.add(band);
+    }
+    // pond with sandy rim in the green districts
+    if(di===2||di===3){
+      var rim=new THREE.Mesh(new THREE.CircleGeometry(7.5,16),RW.tmat('dirt',0xe8d2a0,3,3));
+      rim.rotation.x=-Math.PI/2; rim.scale.set(1.5,0.8,1);
+      rim.position.set(d.x+20,d.y+2.5,d.z-11); scene.add(rim);
+      var pond=new THREE.Mesh(new THREE.CircleGeometry(6.4,16),
+        new THREE.MeshStandardMaterial({map:RW.tex('water',4,2),color:0x9fd4ec,roughness:0.15,metalness:0.2}));
+      pond.rotation.x=-Math.PI/2; pond.scale.set(1.5,0.8,1);
+      pond.position.set(d.x+20,d.y+2.62,d.z-11); scene.add(pond);
     }
   });
   // seed plots with crop rows; colour follows moisture

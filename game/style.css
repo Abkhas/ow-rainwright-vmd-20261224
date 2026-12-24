@@ -220,3 +220,31 @@ body.shot-cart #contract{bottom:8px;right:10px;background:none;border:none;
 #dlgName{font-size:15px}
 #dlgText{font-size:16.5px;line-height:1.28;margin:4px 0 7px}
 #dlgChoices .card{min-width:184px;padding:4px 8px}
+
+/* polish13 (APINex verdict: HUD "raw text over scene, low-contrast",
+   "cluttered and text-heavy" vs rival dark-backed HUD): every cover
+   cluster becomes a compact dark-backed chip; card sub-lines and the
+   long counts strip cut so fewer, smaller text blocks sit on scene.
+   Prices/quest/clock stay giant-legible at 384/192. */
+body.shot-cover #quest,body.shot-cart #quest{background:rgba(22,16,9,.88);
+ border:1px solid rgba(240,184,58,.75);border-radius:10px;padding:6px 11px 7px;
+ box-shadow:0 3px 12px rgba(0,0,0,.45);text-shadow:none}
+#quest b{font-size:12.5px}
+#quest span{font-size:13.5px;color:#fff3d6}
+body.shot-cover #compass,body.shot-cart #compass{background:rgba(22,16,9,.84);
+ border:1px solid rgba(201,168,106,.65);border-radius:999px;padding:4px 14px;
+ font-size:12px;text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+body.shot-cover #edge,body.shot-cart #edge{background:rgba(22,16,9,.88);
+ border:1px solid rgba(201,168,106,.7);box-shadow:0 3px 12px rgba(0,0,0,.45)}
+body.shot-cover #cards{bottom:30px;background:rgba(22,16,9,.90);
+ border:1px solid rgba(240,184,58,.7);border-radius:11px;padding:3px 4px;
+ box-shadow:0 4px 14px rgba(0,0,0,.5)}
+body.shot-cover .card{min-width:176px;padding:3px 10px 4px}
+body.shot-cover .card b{font-size:12.5px;color:#ffe9bd}
+body.shot-cover .card .price{font-size:31px;text-shadow:none}
+body.shot-cover .card small{display:none}
+body.shot-cover #counts{background:rgba(22,16,9,.86);border:1px solid rgba(201,168,106,.55);
+ border-radius:999px;padding:3px 14px;font-size:11px;letter-spacing:.9px;
+ color:#ffe9bd;text-shadow:none;bottom:6px}
+body.shot-cart #contract{background:rgba(22,16,9,.88);border:1px solid rgba(201,168,106,.65);
+ border-radius:9px;padding:5px 11px;text-shadow:none}

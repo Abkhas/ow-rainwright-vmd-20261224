@@ -95,7 +95,7 @@ if(shot==='cover'){
   staff.position.set(1.75,3.4,0.7); staff.rotation.z=0.16; player.add(staff);
   document.getElementById('banner').textContent='04:30 TO THE SUN-BELL';
   document.getElementById('counts').textContent=
-    'WASD WALK · E CART · M MAP · 6 DISTRICTS · 18 LANDMARKS · 36 PLOTS · 24 CONTRACTS';
+    '6 DISTRICTS · 36 PLOTS · 24 CONTRACTS';
   // polish8 depth in-world (verdict: depth "asserted in counters and a modal
   // panel rather than shown in world interaction"): rival Vey racing the same
   // route ahead, farmer Pell hoeing a cracked thirsty plot beside the road.
