@@ -21,22 +21,22 @@ RW.buildWorld = function(scene){
     side:THREE.BackSide,depthWrite:false,
     vertexShader:'varying vec3 vP; void main(){vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'varying vec3 vP; void main(){float h=normalize(vP).y*0.5+0.5;'+
-      'vec3 top=vec3(0.30,0.55,0.85); vec3 mid=vec3(0.85,0.82,0.68); vec3 low=vec3(1.0,0.72,0.45);'+
+      'vec3 top=vec3(0.13,0.42,0.82); vec3 mid=vec3(0.98,0.78,0.52); vec3 low=vec3(1.0,0.52,0.24);'+
       'vec3 c=h>0.55?mix(mid,top,(h-0.55)/0.45):mix(low,mid,h/0.55); gl_FragColor=vec4(c,1.0);}'
   }));
   scene.add(sky);
   // distant mountains
   for(var i=0;i<26;i++){
     var a=i/26*Math.PI*2, r=640+((i*73)%140);
-    var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x93a9c4:0xa4b8cc,Math.cos(a)*r,30,Math.sin(a)*r-80,6);
+    var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x5f7fb8:0x7a6fb0,Math.cos(a)*r,30,Math.sin(a)*r-80,6);
     m.castShadow=false; scene.add(m);
     var cap=RW.cone(26,34,0xf4f0e6,Math.cos(a)*r,30+((120+((i*53)%110))/2)-8,Math.sin(a)*r-80,6);
     cap.castShadow=false; scene.add(cap);
   }
   // valley floor + river
-  var floor=RW.box(620,4,300,0x8fae56,0,-4,0); floor.castShadow=false; scene.add(floor);
+  var floor=RW.box(620,4,300,0x6f9e3e,0,-4,0); floor.castShadow=false; scene.add(floor);
   var river=new THREE.Mesh(new THREE.PlaneGeometry(600,26),
-    new THREE.MeshStandardMaterial({color:0x2e8fb8,roughness:0.25,metalness:0.1,transparent:true,opacity:0.92}));
+    new THREE.MeshStandardMaterial({color:0x0f7fc0,roughness:0.25,metalness:0.1,transparent:true,opacity:0.92}));
   river.rotation.x=-Math.PI/2; river.position.set(0,0.4,88); river.receiveShadow=true; scene.add(river);
   anim.river=river;
   for(i=0;i<40;i++){ var foam=RW.box(6+((i*13)%9),0.15,1.1,0xdff4ff,-290+i*15,0.55,80+((i*29)%16));
@@ -47,7 +47,7 @@ RW.buildWorld = function(scene){
   // districts: stepped terraces
   RW.DISTRICTS.forEach(function(d,di){
     for(var s=0;s<4;s++){
-      var t=RW.box(86-s*7,5,64-s*7, s%2?0x7fa34e:0x8fb45a, d.x, d.y-8+s*2.6, d.z);
+      var t=RW.box(86-s*7,5,64-s*7, [0x5d9436,0x86b83e,0x4e8c4a,0xa8a83e,0xb8863a,0x9c7a3e][di] , d.x, d.y-8+s*2.6, d.z); if(s%2)t.material.color.offsetHSL(0,0,0.045);
       scene.add(t);
       var wall=RW.box(86-s*7,1.6,1.4,0xc4ab7e,d.x,d.y-5.6+s*2.6,d.z+(64-s*7)/2);
       scene.add(wall);
@@ -66,7 +66,7 @@ RW.buildWorld = function(scene){
     for(var tr=0;tr<9;tr++){
       var tx=d.x-40+((tr*29+di*13)%80), tz=d.z-38+((tr*41+di*5)%76);
       scene.add(RW.cyl(0.35,0.5,3.4,0x6b4a2a,tx,d.y+0.8,tz,6));
-      var crown=RW.cone(2.6+((tr+di)%3)*0.5,6,tr%2?0x4e8c3a:0x5da244,tx,d.y+5.4,tz,7);
+      var crown=RW.cone(2.6+((tr+di)%3)*0.5,6,tr%2?0x2e7d32:0x43a047,tx,d.y+5.4,tz,7);
       scene.add(crown); anim.trees.push(crown);
     }
     // banners on poles

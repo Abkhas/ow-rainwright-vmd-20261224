@@ -9,19 +9,19 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xd8c9a8,260,820);
+scene.fog=new THREE.Fog(0xf0c890,520,1500);
 var camera=new THREE.PerspectiveCamera(58,1,0.1,2000);
 function resize(){ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
 // golden-hour light
-var sun=new THREE.DirectionalLight(0xffd9a0,1.75);
+var sun=new THREE.DirectionalLight(0xffc878,2.05);
 sun.position.set(-260,300,180); sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-330; sun.shadow.camera.right=330;
 sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100;
 scene.add(sun);
-scene.add(new THREE.HemisphereLight(0xbfe0ff,0x8a6a42,0.75));
+scene.add(new THREE.HemisphereLight(0x9fd0ff,0x6a4a26,0.55));
 var warm=new THREE.PointLight(0xffb84a,1.1,90); warm.position.set(-48,26,150); scene.add(warm);
 
 var anim=RW.buildWorld(scene);
@@ -31,7 +31,7 @@ var cart=RW.buildCart(scene);
 var lift=RW.buildLift(scene);
 RW.buildInterior(scene);
 // player + kite-lines
-var player=RW.figure(0xf2b81e,0xe8a33a,1.12); scene.add(player);
+var player=RW.figure(0xf2b81e,0xe8a33a,1.22); scene.add(player);
 var lineMat=new THREE.LineBasicMaterial({color:0x3a2a18});
 var lines=[0,1].map(function(){ var g=new THREE.BufferGeometry().setFromPoints(
   [new THREE.Vector3(),new THREE.Vector3()]); var l=new THREE.Line(g,lineMat); scene.add(l); return l; });
@@ -50,21 +50,21 @@ document.getElementById('schedule').textContent=
 if(shot==='map'){ document.getElementById('mapOverlay').style.display='flex'; }
 if(shot==='interior'){
   state.inside=true; state.player.set(-48,10,150);
-  keeper.position.set(-57,10.5,140); keeper.rotation.y=0.25;
+  keeper.scale.setScalar(1.65); keeper.position.set(-54,10.5,142); warm.position.set(-48,24,150); warm.intensity=3.4; keeper.rotation.y=0.25;
   RW.walkPose(keeper,0.7,0.15);
   keeper.userData.armR.rotation.x=-1.9; // pointing at the price board
   document.getElementById('dialogue').style.display='block';
-  player.position.set(-37,10.5,157); player.rotation.y=-2.7;
+  player.scale.setScalar(1.35); player.position.set(-33,10.5,154); player.rotation.y=-2.2;
 }
 if(shot==='cart'){
   state.mode='cart'; state.cartX=-70; state.cartDir=1;
-  state.player.set(-70,4.6,56); state.cloud.set(-86,47,24);
+  state.player.set(-70,4.6,56); state.cloud.set(-38,48,16);
   state.bannerLock=true; state.contractLock=true; document.getElementById('banner').textContent='SAIL-CART TO LOWMILL 380 m · FARE 2 CHIMES · 16:31';
   document.getElementById('contract').textContent='MEET MAREN AT LOWMILL 16:40 · STORE LOCKS · −40 SEED IF LATE';
 }
 if(shot==='cover'){
-  state.player.set(-142,17.5,36); state.yaw=1.92; state.pitch=0.18;
-  state.cloud.set(-100,43,4); state.contractLock=true;
+  state.player.set(-142,17.5,36); state.yaw=1.92; state.pitch=0.10;
+  state.cloud.set(-60,50,-10); cloud.group.scale.setScalar(1.45); state.contractLock=true;
   // rival small in distance racing same way
   npcs[8].fig.position.set(-38,13.5,-16); npcs[8].fig.rotation.y=Math.PI/2;
 }
@@ -107,13 +107,13 @@ function animate(){
     player.rotation.y=state.yaw+Math.PI;
     player.rotation.x=0.14; // leaning into the tow
     RW.walkPose(player,state.walkT,state.mode==='foot'?0.55:0.08);
-    player.userData.armL.rotation.x=-2.45; player.userData.armR.rotation.x=-2.2; // hands up on lines
+    player.userData.armL.rotation.x=-2.05; player.userData.armR.rotation.x=-1.85; // hands up on lines
   }
   // cloud + lines + shadow
   cloud.group.position.copy(state.cloud);
   cloud.group.position.y+=Math.sin(t*0.7)*0.8;
-  cloud.group.scale.setScalar(state.split?0.78:1);
-  cloud.cone.material.opacity=state.water>0?(state.storm>0?0.34:0.20):0.03;
+  cloud.group.scale.setScalar(state.split?1.1:1.45);
+  cloud.cone.material.opacity=state.water>0?(state.storm>0?0.42:0.30):0.03;
   cloud.rain.visible=state.water>0;
   cloud.rain.position.y=-((t*26)%8);
   cloud.shadow.position.set(state.cloud.x+14,1.6,state.cloud.z+8);
@@ -146,16 +146,17 @@ function animate(){
   if(frame%20===0) RW.refreshPlots();
   // camera
   if(shot==='interior'){
-    camera.position.set(-27,19,167); camera.lookAt(-55,13.5,137);
+    camera.position.set(-27,18.5,163); camera.lookAt(-53,13,140);
   } else if(shot==='cart'){
-    camera.position.set(state.cartX-18,19,102); camera.lookAt(state.cartX+24,12,48);
+    camera.position.set(state.cartX-15,16,94); camera.lookAt(state.cartX+20,11,48);
   } else if(shot==='map'){
     camera.position.set(-190,120,210); camera.lookAt(30,8,0);
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
-    camera.position.copy(state.player).add(back.clone().multiplyScalar(-23));
-    camera.position.y=state.player.y+10+state.pitch*12;
-    camera.lookAt(state.player.x+back.x*30,state.player.y+3.5,state.player.z+back.z*30);
+    camera.position.copy(state.player).add(back.clone().multiplyScalar(-24));
+    camera.position.x+=back.z*3.5; camera.position.z-=back.x*3.5;
+    camera.position.y=state.player.y+9+state.pitch*12;
+    camera.lookAt(state.player.x+back.x*36,state.player.y+8,state.player.z+back.z*36);
   }
   if(frame<40||frame%6===0){
     RW.drawMap(document.getElementById('minimap'),state,false);
