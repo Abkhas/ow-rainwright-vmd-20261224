@@ -40,9 +40,9 @@ RW.drawMap = function(cv,state,big){
     for(var hd=0;hd<7;hd++){ ctx.beginPath();
       ctx.arc(sx(d.x-30+((hd*23+di*11)%60)),sz(d.z-22+((hd*31+di*7)%44)),big?3.4:1.8,0,7); ctx.fill(); }
     if(big){
-      ctx.fillStyle='#fff3d6'; ctx.font='bold 16.5px Georgia'; ctx.textAlign='center';
+      ctx.fillStyle='#fff3d6'; ctx.font='bold 19px Georgia'; ctx.textAlign='center';
       ctx.fillText(d.name.replace(' Heights','').replace('The ','').toUpperCase(),sx(d.x),sz(d.z)-4);
-      ctx.font='15px Georgia'; ctx.fillStyle=avg>0.6?'#c9f0b8':avg>0.3?'#ffe9a8':'#ffb09a';
+      ctx.font='bold 16px Georgia'; ctx.fillStyle=avg>0.6?'#c9f0b8':avg>0.3?'#ffe9a8':'#ffb09a';
       ctx.fillText((avg>0.6?'GREEN':avg>0.3?'THIRSTY':'CRACKED')+' · '+d.crop,sx(d.x),sz(d.z)+17);
       ctx.textAlign='left';
     }
@@ -51,6 +51,13 @@ RW.drawMap = function(cv,state,big){
   ctx.fillStyle='#f0b83a';
   RW.LANDMARKS.forEach(function(L){ ctx.beginPath();
     ctx.arc(sx(L.x),sz(L.z),big?4:2,0,7); ctx.fill(); });
+  // tracked route: player -> Sunstep star (thick gold dashed)
+  ctx.strokeStyle='#ffd23a'; ctx.lineWidth=big?6:5; ctx.setLineDash([big?14:7,big?9:5]);
+  ctx.beginPath(); ctx.moveTo(sx(state.player.x),sz(state.player.z));
+  ctx.quadraticCurveTo(sx(20),sz(-34),sx(RW.DISTRICTS[4].x),sz(RW.DISTRICTS[4].z)); ctx.stroke();
+  ctx.setLineDash([]);
+  if(big){ ctx.fillStyle='#ffd23a'; ctx.font='bold 17px Georgia';
+    ctx.fillText('ROUTE TO SUNSTEP 640 m',sx(-34),sz(-54)); }
   // cloud + rain disc
   ctx.fillStyle='rgba(127,196,232,.45)'; ctx.beginPath();
   ctx.arc(sx(state.cloud.x),sz(state.cloud.z),big?34:13,0,7); ctx.fill();
@@ -71,7 +78,7 @@ RW.drawMap = function(cv,state,big){
   ctx.fillStyle='#ff5a3a'; ctx.font='bold '+(big?26:15)+'px Georgia';
   ctx.fillText('★',sx(lm.x)-8,sz(lm.z)-30);
   if(big){ ctx.font='bold 16px Georgia'; ctx.fillStyle='#ffb09a';
-    ctx.fillText('MEET MAREN 16:40',sx(lm.x)-58,sz(lm.z)-66); }
+    ctx.fillText('MEET MAREN 16:40',sx(lm.x)-118,sz(lm.z)-58); }
 };
 RW.toast = function(msg){
   var t=document.getElementById('toast'); t.textContent=msg; t.style.opacity=1;

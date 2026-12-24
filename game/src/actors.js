@@ -16,9 +16,11 @@ RW.figure = function(coat,hat,scale){
   g.add(armL); g.add(armR);
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.78,12,10),RW.mat(0xe8b088));
   head.position.y=6.9; head.castShadow=true; g.add(head);
-  var brim=RW.cyl(1.7,1.7,0.18,hat,0,7.45,0,14); g.add(brim);
+  var brim=RW.cyl(1.95,1.95,0.18,hat,0,7.45,0,14); g.add(brim);
   g.add(RW.cyl(0.85,0.95,0.9,hat,0,7.95,0,12));
   g.add(RW.box(1.1,1.5,0.5,0x8a5a2b,0,4.7,-1.05)); // seed satchel
+  var scarf=RW.box(0.5,2.2,0.18,0xc02a20,0.85,5.2,-1.1); scarf.rotation.x=0.55; scarf.rotation.z=-0.25; g.add(scarf);
+  g.add(RW.cyl(1.02,1.08,0.55,0xc02a20,0,6.15,0,10)); // scarf ring
   g.scale.setScalar(s);
   g.userData={legL:legL,legR:legR,armL:armL,armR:armR,body:body};
   return g;
@@ -33,7 +35,7 @@ RW.buildCloud = function(scene){
   var puffs=[[0,0,0,9],[8,1,2,7],[-8,0.5,-1,7.5],[4,3,-4,6],[-4,3.4,4,6.5],[12,-0.5,-3,5],[-13,-0.5,3,5.5],[0,-2.5,0,8]];
   puffs.forEach(function(p,i){
     var m=new THREE.Mesh(new THREE.SphereGeometry(p[3],14,11),
-      new THREE.MeshStandardMaterial({color:i%2?0xffffff:0xeaf2fa,roughness:1,flatShading:true,emissive:0x9db4c8,emissiveIntensity:0.38}));
+      new THREE.MeshStandardMaterial({color:p[1]<0?0xc4d6e8:(i%2?0xfff6e8:0xeaf2fa),roughness:1,flatShading:true,emissive:p[1]<0?0x6a86a4:0xc8a878,emissiveIntensity:0.40}));
     m.position.set(p[0],p[1],p[2]); m.scale.y=0.62; m.castShadow=true; g.add(m);
   });
   // rain cone
@@ -116,12 +118,16 @@ RW.buildInterior = function(scene){
   // hanging lamps
   [-13,0,13].forEach(function(x){
     g.add(RW.cyl(0.12,0.12,5,0x3a3a3a,x,17,0,6));
-    var lamp=new THREE.Mesh(new THREE.SphereGeometry(1.0,12,10),
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.68,12,10),
       new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84a,emissiveIntensity:1.6}));
     lamp.position.set(x,14.2,0); g.add(lamp);
   });
   // window glow panels on side walls
-  g.add(RW.box(0.4,7,9,0xffe2a8,-22.2,12,-4)); g.add(RW.box(0.4,7,9,0xffe2a8,22.2,12,4));
+  [-22.2,22.2].forEach(function(wx,i){
+    var win=new THREE.Mesh(new THREE.BoxGeometry(0.4,7,9),
+      new THREE.MeshStandardMaterial({color:0xffe2a8,emissive:0xffc878,emissiveIntensity:0.9}));
+    win.position.set(wx,12,i?4:-4); g.add(win); });
+  g.traverse(function(o){ o.castShadow=false; o.receiveShadow=false; });
   scene.add(g);
   return g;
 };

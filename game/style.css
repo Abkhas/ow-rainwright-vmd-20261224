@@ -11,21 +11,27 @@ html,body{width:100%;height:100%;overflow:hidden;background:#5f9fd0;font-family:
  border:3px solid #f0b83a;box-shadow:0 4px 18px rgba(0,0,0,.45);white-space:nowrap;text-shadow:0 2px 3px #000}
 #cards{position:absolute;left:50%;transform:translateX(-50%);bottom:46px;display:flex;gap:10px}
 .card{background:rgba(43,30,16,.82);border:2px solid #c9a86a;border-radius:11px;color:#ffe9bd;
- padding:6px 12px;text-align:center;min-width:188px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+ padding:7px 12px;text-align:center;min-width:196px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .card.sel{border-color:#f0b83a;background:rgba(84,52,16,.9)}
-.card b{display:block;font-size:16.5px;letter-spacing:.4px}
-.card .price{display:inline-block;font-size:25px;font-weight:bold;color:#f0b83a;line-height:1.1;margin-right:7px}
+.card b{display:block;font-size:17px;letter-spacing:.4px}
+.card .price{display:inline-block;font-size:28px;font-weight:bold;color:#f0b83a;line-height:1.1;margin-right:7px}
 .card .price.free{color:#8fe05a}.card .price.risk{color:#ff8a5a}
 .card small{display:block;font-size:13px;color:#e8d8b8}
-#chip{position:absolute;top:64px;left:14px;background:rgba(38,26,14,.82);color:#bfe4ff;border:2px solid #2e9db8;
+#chip{position:absolute;top:98px;left:14px;background:rgba(38,26,14,.82);color:#bfe4ff;border:2px solid #2e9db8;
  border-radius:10px;padding:6px 12px;font-size:17px;font-weight:bold;line-height:1.25}
 #chip small{display:block;color:#ffd98a;font-size:13.5px}
-#contract{position:absolute;top:64px;right:14px;background:rgba(38,26,14,.82);color:#ffe9bd;border:2px solid #c9a86a;
+#contract{position:absolute;top:98px;right:14px;background:rgba(38,26,14,.82);color:#ffe9bd;border:2px solid #c9a86a;
  border-radius:10px;padding:6px 12px;font-size:16px;font-weight:bold}
 #counts{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);background:rgba(38,26,14,.88);
  color:#fff3d6;font-size:18.5px;font-weight:bold;letter-spacing:1px;padding:6px 18px;border-radius:9px;
  border:2px solid #f0b83a;white-space:nowrap}
-#minimap{position:absolute;right:14px;bottom:150px;width:150px;height:94px;border:2px solid #c9a86a;border-radius:10px;background:#2c4a2e}
+#compass{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:rgba(38,26,14,.72);color:#e8d8b8;
+ font-size:15px;font-weight:bold;letter-spacing:2px;padding:4px 16px;border-radius:14px;border:1px solid #c9a86a;white-space:nowrap}
+#compassMark{color:#ffd23a}
+#sunbell{position:absolute;transform:translate(-50%,-100%);background:rgba(125,28,10,.88);color:#fff3d6;
+ padding:5px 14px;border-radius:12px;font-size:19px;font-weight:bold;white-space:nowrap;border:2px solid #f0b83a;text-align:center}
+#sunbell small{display:block;font-size:13px;color:#ffd98a}
+#minimap{position:absolute;right:14px;bottom:150px;width:172px;height:106px;border:2px solid #c9a86a;border-radius:10px;background:#2c4a2e}
 #meet{display:none}
 #toast{position:absolute;top:128px;left:50%;transform:translateX(-50%);color:#fff3d6;font-size:24px;font-weight:bold;
  text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;white-space:nowrap}
@@ -40,16 +46,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#5f9fd0;font-family:
 .plan.good{border-color:#7dc24e}.plan.bad{border-color:#d8543a}
 .plan b{display:inline-block;font-size:17px;margin-right:8px}.plan .price{display:inline-block;font-size:25px;font-weight:bold;color:#f0b83a}
 .plan .price.free{color:#8fe05a}.plan small{display:block;font-size:14px;color:#e8d8b8}
-#schedule{color:#ffe9bd;font-size:14px;white-space:nowrap;max-width:96%;text-align:center;line-height:1.3;font-weight:bold;background:rgba(38,26,14,.85);
+#schedule{color:#ffe9bd;font-size:14.5px;white-space:nowrap;max-width:96%;text-align:center;line-height:1.3;font-weight:bold;background:rgba(38,26,14,.85);
  padding:7px 16px;border-radius:10px;border:2px solid #e8a33a}
 #proof{color:#bfe4ff;font-size:17.5px;font-weight:bold}
 #dialogue{position:absolute;left:50%;transform:translateX(-50%);bottom:36px;width:760px;max-width:94%;
  background:rgba(38,26,14,.92);border:3px solid #f0b83a;border-radius:14px;padding:12px 18px;display:none}
 #dlgName{color:#f0b83a;font-size:19px;font-weight:bold;letter-spacing:.5px}
-#dlgText{color:#fff3d6;font-size:19px;line-height:1.32;margin:6px 0 9px}
+#dlgText{color:#fff3d6;font-size:20.5px;line-height:1.32;margin:6px 0 9px}
 #dlgChoices{display:flex;gap:12px;justify-content:center}
 body.shot-map #banner,body.shot-map #cards,body.shot-map #chip,body.shot-map #contract,
 body.shot-map #minimap,body.shot-map #counts,body.shot-map #help{display:none}
 body.shot-interior #banner,body.shot-interior #cards,body.shot-interior #chip,body.shot-interior #contract,
 body.shot-interior #minimap,body.shot-interior #counts,body.shot-interior #help{display:none}
 body.shot-cart #cards{display:none}
+body.shot-cover #contract{display:none}
+body.shot-map #compass,body.shot-interior #compass,body.shot-map #sunbell,body.shot-interior #sunbell{display:none}

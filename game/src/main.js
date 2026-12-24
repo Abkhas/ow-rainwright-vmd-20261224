@@ -21,7 +21,7 @@ sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-330; sun.shadow.camera.right=330;
 sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100;
 scene.add(sun);
-scene.add(new THREE.HemisphereLight(0x9fd0ff,0x6a4a26,0.55));
+var hemi=new THREE.HemisphereLight(0x9fd0ff,0x6a4a26,0.55); scene.add(hemi);
 var warm=new THREE.PointLight(0xffb84a,1.1,90); warm.position.set(-48,26,150); scene.add(warm);
 
 var anim=RW.buildWorld(scene);
@@ -49,18 +49,20 @@ document.getElementById('schedule').textContent=
 // shot staging
 if(shot==='map'){ document.getElementById('mapOverlay').style.display='flex'; }
 if(shot==='interior'){
-  state.inside=true; state.player.set(-48,10,150);
-  keeper.scale.setScalar(1.65); keeper.position.set(-54,10.5,142); warm.position.set(-48,24,150); warm.intensity=3.4; keeper.rotation.y=0.25;
+  state.inside=true; state.player.set(-48,10,150); hemi.intensity=1.15; sun.intensity=1.2;
+  keeper.scale.setScalar(1.85); keeper.position.set(-50,10.5,141); warm.position.set(-48,24,150); warm.intensity=4.6; keeper.rotation.y=0.25;
   RW.walkPose(keeper,0.7,0.15);
-  keeper.userData.armR.rotation.x=-1.9; // pointing at the price board
+  keeper.userData.armR.rotation.x=-1.15; keeper.userData.armR.rotation.z=-0.85; // pointing at the price board
   document.getElementById('dialogue').style.display='block';
-  player.scale.setScalar(1.35); player.position.set(-33,10.5,154); player.rotation.y=-2.2;
+  player.scale.setScalar(1.0); player.position.set(-41,10.5,158); player.rotation.y=-2.2;
 }
 if(shot==='cart'){
   state.mode='cart'; state.cartX=-70; state.cartDir=1;
   state.player.set(-70,4.6,56); state.cloud.set(-38,48,16);
   state.bannerLock=true; state.contractLock=true; document.getElementById('banner').textContent='SAIL-CART TO LOWMILL 380 m · FARE 2 CHIMES · 16:31';
   document.getElementById('contract').textContent='MEET MAREN AT LOWMILL 16:40 · STORE LOCKS · −40 SEED IF LATE';
+  document.getElementById('chip').innerHTML='CARGO 5 SEED SACKS · CLOUD-WATER 62%<small>fare 2 chimes · arrives 16:31 · store locks 16:40</small>';
+  document.getElementById('compassMark').textContent='◆ LOWMILL 380 m';
 }
 if(shot==='cover'){
   state.player.set(-142,17.5,36); state.yaw=1.92; state.pitch=0.10;
@@ -107,7 +109,8 @@ function animate(){
     player.rotation.y=state.yaw+Math.PI;
     player.rotation.x=0.14; // leaning into the tow
     RW.walkPose(player,state.walkT,state.mode==='foot'?0.55:0.08);
-    player.userData.armL.rotation.x=-2.05; player.userData.armR.rotation.x=-1.85; // hands up on lines
+    player.userData.armL.rotation.x=-1.75; player.userData.armR.rotation.x=-1.55;
+    player.userData.armL.rotation.z=0.55; player.userData.armR.rotation.z=-0.55; // hands up on lines, elbows out
   }
   // cloud + lines + shadow
   cloud.group.position.copy(state.cloud);
@@ -146,14 +149,14 @@ function animate(){
   if(frame%20===0) RW.refreshPlots();
   // camera
   if(shot==='interior'){
-    camera.position.set(-27,18.5,163); camera.lookAt(-53,13,140);
+    camera.position.set(-26,18,164); camera.lookAt(-54,13,140);
   } else if(shot==='cart'){
-    camera.position.set(state.cartX-15,16,94); camera.lookAt(state.cartX+20,11,48);
+    camera.position.set(state.cartX-18,14,86); camera.lookAt(state.cartX+24,10,44);
   } else if(shot==='map'){
     camera.position.set(-190,120,210); camera.lookAt(30,8,0);
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
-    camera.position.copy(state.player).add(back.clone().multiplyScalar(-24));
+    camera.position.copy(state.player).add(back.clone().multiplyScalar(-21));
     camera.position.x+=back.z*3.5; camera.position.z-=back.x*3.5;
     camera.position.y=state.player.y+9+state.pitch*12;
     camera.lookAt(state.player.x+back.x*36,state.player.y+8,state.player.z+back.z*36);
@@ -164,6 +167,14 @@ function animate(){
       RW.drawMap(document.getElementById('bigmap'),state,true);
   }
   RW.updateLabels(camera,state);
+  var sb=document.getElementById('sunbell');
+  if(shot==='cover'){
+    var bv=new THREE.Vector3(214,132,-18).project(camera);
+    if(bv.z<1&&Math.abs(bv.x)<1.05&&bv.y<1.05){ sb.style.display='block';
+      sb.style.left=((bv.x*0.5+0.5)*innerWidth)+'px';
+      sb.style.top=Math.max(112,(-bv.y*0.5+0.5)*innerHeight)+'px';
+    } else sb.style.display='none';
+  }
   renderer.render(scene,camera);
   if(frame===3) document.title='READY '+shot;
 }

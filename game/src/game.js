@@ -98,9 +98,11 @@ RW.stepGame = function(state,dt,refs){
   var mm=Math.max(0,Math.floor(state.bell/60)), ss=Math.max(0,Math.floor(state.bell%60));
   if(!state.over&&!state.bannerLock) document.getElementById('banner').textContent=
     (mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss+' TO THE SUN-BELL — SUNSTEP LOSES 40 SEED';
-  document.getElementById('chip').innerHTML=
-    'CLOUD-WATER '+Math.round(state.water)+'% · CHIMES '+state.chimes+
-    '<small>WIND TURNS 16:20 · MEET MAREN, LOWMILL 16:40 · 380 m</small>';
+  document.getElementById('chip').innerHTML= state.mode==='cart'
+    ? 'CARGO 5 SEED SACKS · CLOUD-WATER '+Math.round(state.water)+'%'+
+      '<small>fare 2 chimes · arrives 16:31 · store locks 16:40</small>'
+    : 'CLOUD-WATER '+Math.round(state.water)+'% · CHIMES '+state.chimes+' · CONTRACT '+state.contract+'/24'+
+      '<small>Rain for Sunstep 640 m · pays 30 chimes · meet Maren 16:40</small>';
   var c=RW.CONTRACTS[state.contract-1]; if(state.contractLock) c=null; if(c){
   document.getElementById('contract').textContent='CONTRACT '+state.contract+'/24 · '+c.title+
     ' · '+Math.round(Math.hypot(RW.DISTRICTS[c.district].x-state.player.x,

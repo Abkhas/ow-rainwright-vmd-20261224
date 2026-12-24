@@ -21,17 +21,47 @@ RW.buildWorld = function(scene){
     side:THREE.BackSide,depthWrite:false,
     vertexShader:'varying vec3 vP; void main(){vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'varying vec3 vP; void main(){float h=normalize(vP).y*0.5+0.5;'+
-      'vec3 top=vec3(0.13,0.42,0.82); vec3 mid=vec3(0.98,0.78,0.52); vec3 low=vec3(1.0,0.52,0.24);'+
-      'vec3 c=h>0.55?mix(mid,top,(h-0.55)/0.45):mix(low,mid,h/0.55); gl_FragColor=vec4(c,1.0);}'
+      'vec3 top=vec3(0.08,0.34,0.78); vec3 mid=vec3(0.99,0.66,0.34); vec3 low=vec3(1.0,0.42,0.16);'+
+      'vec3 c=h>0.52?mix(mid,top,(h-0.52)/0.30):mix(low,mid,h/0.52); gl_FragColor=vec4(c,1.0);}'
   }));
   scene.add(sky);
   // distant mountains
   for(var i=0;i<26;i++){
     var a=i/26*Math.PI*2, r=640+((i*73)%140);
-    var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x5f7fb8:0x7a6fb0,Math.cos(a)*r,30,Math.sin(a)*r-80,6);
+    var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x4663a8:0x64479e,Math.cos(a)*r,30,Math.sin(a)*r-80,6);
     m.castShadow=false; scene.add(m);
     var cap=RW.cone(26,34,0xf4f0e6,Math.cos(a)*r,30+((120+((i*53)%110))/2)-8,Math.sin(a)*r-80,6);
     cap.castShadow=false; scene.add(cap);
+  }
+  // low sun disc + glow on the eastern horizon (golden hour)
+  var sunDisc=new THREE.Mesh(new THREE.CircleGeometry(46,28),
+    new THREE.MeshBasicMaterial({color:0xffe9a8,fog:false}));
+  sunDisc.position.set(760,120,-330); sunDisc.lookAt(0,40,0); scene.add(sunDisc);
+  var sunGlow=new THREE.Mesh(new THREE.CircleGeometry(105,28),
+    new THREE.MeshBasicMaterial({color:0xff9a3a,transparent:true,opacity:0.35,fog:false}));
+  sunGlow.position.set(770,120,-338); sunGlow.lookAt(0,40,0); scene.add(sunGlow);
+  // THE SUN-BELL: colossal bell arch over Sunstep, the horizon landmark
+  var bell=new THREE.Group(); bell.position.set(214,2,-18); bell.scale.setScalar(1.38);
+  bell.add(RW.box(13,86,13,0xf2dfc0,-24,43,0)); bell.add(RW.box(13,86,13,0xe8d2a8,24,43,0));
+  bell.add(RW.box(13,86,13,0xd8543a,-24,43,0)); // warm stripe tower (overdrawn thin below)
+  bell.children[2].scale.set(1.02,1,0.18); bell.children[2].position.z=6.8;
+  bell.add(RW.box(74,11,15,0x8c4a2a,0,90,0));
+  var bellRoof=RW.cone(34,26,0xb5522f,0,108,0,4); bellRoof.rotation.y=Math.PI/4; bellRoof.scale.z=0.42; bell.add(bellRoof);
+  var bigBell=RW.cyl(4.5,10.5,17,0xf0b83a,0,74,0,14); bell.add(bigBell);
+  bell.add(RW.cyl(11.5,12.5,2.4,0xd89a26,0,65.5,0,14));
+  bell.add(RW.box(3,14,3,0x5a3d22,0,88,0));
+  [-24,24].forEach(function(bx){ for(var wy=0;wy<4;wy++)
+    bell.add(RW.box(4.5,7,0.6,0xffd98a,bx,20+wy*18,6.9)); });
+  [-14,0,14].forEach(function(bx,i){
+    var ban=RW.box(5,11,0.3,[0xe8a33a,0x2e9db8,0xd8543a][i],bx,78,8); bell.add(ban); anim.banners.push(ban); });
+  scene.add(bell); anim.sunBell=bell;
+  // route lanterns: glowing gold orbs on posts, player -> Sunstep (the tracked route)
+  for(var ri=2;ri<=16;ri++){
+    var rt=ri/16, rx=-128+rt*300, rz=24-rt*70+Math.sin(rt*5.2)*14, ry=24+Math.sin(rt*Math.PI)*10;
+    scene.add(RW.cyl(0.22,0.3,ry-8,0x6b4a2a,rx,(ry+8)/2-4,rz,6));
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.85,10,8),
+      new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xff9a1e,emissiveIntensity:1.5}));
+    orb.position.set(rx,ry,rz); scene.add(orb);
   }
   // valley floor + river
   var floor=RW.box(620,4,300,0x6f9e3e,0,-4,0); floor.castShadow=false; scene.add(floor);
