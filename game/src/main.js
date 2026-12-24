@@ -9,19 +9,19 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xf0c890,520,1500);
+scene.fog=new THREE.Fog(0xf2c184,240,1150); // polish9 aerial perspective: distance hazes warm
 var camera=new THREE.PerspectiveCamera(58,1,0.1,2000);
 function resize(){ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
 // golden-hour light
-var sun=new THREE.DirectionalLight(0xffc878,2.05);
+var sun=new THREE.DirectionalLight(0xffc878,1.9);
 sun.position.set(-260,300,180); sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-330; sun.shadow.camera.right=330;
 sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100;
 scene.add(sun);
-var hemi=new THREE.HemisphereLight(0x9fd0ff,0x6a4a26,0.72); scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0x9fd0ff,0x7a5a34,0.88); scene.add(hemi);
 var warm=new THREE.PointLight(0xffb84a,1.1,90); warm.position.set(-48,26,150); scene.add(warm);
 
 var anim=RW.buildWorld(scene);
@@ -48,7 +48,7 @@ document.getElementById('schedule').textContent=
   RW.SCHEDULE.map(function(s){return s[0]+' '+s[1];}).join('  ·  ');
 // shot staging
 if(shot==='map'){ document.getElementById('mapOverlay').style.display='flex';
-  state.player.set(-82,2.2,46); state.cloud.set(-22,40,4); state.cartX=-104; }
+  state.player.set(-82,2.2,46); state.cloud.set(2,40,-2); state.cartX=-104; }
 if(shot==='interior'){
   state.inside=true; state.player.set(-48,10,150); hemi.intensity=1.4; sun.intensity=1.2;
   keeper.scale.setScalar(1.85); keeper.position.set(-50,10.5,141); warm.position.set(-48,24,150); warm.intensity=6.5; keeper.rotation.y=0.25;
@@ -71,13 +71,13 @@ if(shot==='cover'){
   // mid-stride on the orange route, towing the raining cloud by kite-lines,
   // sail-cart rolling beside/behind him — foot AND vehicle traversal in one
   // acting shot, rain cone over the terrace ahead, Sun-Bell on the horizon.
-  state.mode='foot'; state.cartX=-38; state.cartDir=1;
-  cart.group.scale.setScalar(1.45);
+  state.mode='foot'; state.cartX=-57; state.cartDir=1;
+  cart.group.scale.setScalar(1.55);
   state.player.set(-92,1.6,51); state.yaw=Math.PI/2; state.pitch=0.10;
   state.walkT=0.95; // frozen mid-stride: legs split, arms opposed
-  state.cloud.set(-6,52,-8); cloud.group.scale.setScalar(1.5); state.contractLock=true;
+  state.cloud.set(-26,50,0); cloud.group.scale.setScalar(1.65); state.contractLock=true;
   state.bannerLock=true;
-  player.scale.setScalar(2.1);
+  player.scale.setScalar(2.3);
   // lantern in the swinging hand: a traveller crossing the world on foot
   var lantern=new THREE.Group();
   lantern.add(RW.cyl(0.1,0.1,1.6,0x3a2a18,0,0.9,0,6));
@@ -88,7 +88,7 @@ if(shot==='cover'){
   lantern.position.set(2.1,2.9,0.9); player.add(lantern);
   document.getElementById('banner').textContent='04:30 TO THE SUN-BELL';
   document.getElementById('counts').textContent=
-    'WASD WALK · E SAIL-CART · M MAP · 6 DISTRICTS · 18 LANDMARKS · 36 PLOTS · 24 CONTRACTS';
+    'WASD WALK · E CART · M MAP · 6 DISTRICTS · 18 LANDMARKS · 36 PLOTS · 24 CONTRACTS';
   // polish8 depth in-world (verdict: depth "asserted in counters and a modal
   // panel rather than shown in world interaction"): rival Vey racing the same
   // route ahead, farmer Pell hoeing a cracked thirsty plot beside the road.
@@ -107,7 +107,30 @@ if(shot==='cover'){
   for(var wi=0;wi<14;wi++){ var sprout=RW.cone(0.85,2.6,wi%3?0xd8c05a:0xa8a83e,
     -12+(wi*1.85)%25,1.7,-6+(wi*2.7)%12,5); sprout.rotation.z=0.5; plot.add(sprout); }
   plot.add(RW.box(3.2,0.5,26,0x8a6a42,10,0.3,20)); // dry channel to the road
-  plot.position.set(-36,1.0,71); plot.rotation.y=-0.3; scene.add(plot);
+    plot.position.set(-40,1.0,69); plot.rotation.y=-0.3; scene.add(plot);
+  // polish9 foreground layer (verdict: "no sense of distance"): big soft
+  // grass tufts, flowers, a fence run and river-bank reeds close to the
+  // lowered camera, so the frame reads foreground -> player/cart -> hazed
+  // terraces and Sun-Bell.
+  for(var gi=0;gi<26;gi++){
+    var gx=-124+((gi*37)%78), gz=63+((gi*23)%12);
+    var tuft=RW.cone(1.5+((gi*7)%3)*0.55,4.6+((gi*11)%3)*1.1,gi%3?0x4e8c3a:0x6fae3e,gx,2.6,gz,8);
+    tuft.rotation.z=((gi%5)-2)*0.09; scene.add(tuft);
+    if(gi%3===0){ var fl=new THREE.Mesh(new THREE.SphereGeometry(0.42,8,6),
+      new THREE.MeshStandardMaterial({color:[0xffd23a,0xff8ab0,0xfff3d6][gi%3],emissive:0x664411,emissiveIntensity:0.35}));
+      fl.position.set(gx+1.1,4.4+((gi*11)%3),gz+0.6); scene.add(fl); }
+  }
+  for(var fp=0;fp<5;fp++) scene.add(RW.cyl(0.32,0.4,5.6,0x6b4a2a,-120+fp*7.5,3.4,67.5-fp*0.7,7));
+  var rail=RW.box(31,0.45,0.45,0x8a6a42,-105,5.4,66.1); rail.rotation.y=0.093; scene.add(rail);
+  for(var rd2=0;rd2<11;rd2++){
+    var reed=RW.cone(0.5,4.2+((rd2*13)%4)*0.9,rd2%2?0x3a7d5a:0x5a9e4a,-44+rd2*5.4,2.4,77.5+((rd2*7)%4),6);
+    reed.rotation.z=((rd2%5)-2)*0.07; scene.add(reed);
+  }
+  // far tree line north, hazed by fog into the background layer
+  for(var ti=0;ti<16;ti++){
+    var far=RW.cone(7+((ti*13)%5),22+((ti*17)%10),ti%2?0x2e6d4a:0x3a7d5a,-240+ti*32,10,-88-((ti*19)%22),9);
+    far.castShadow=false; scene.add(far);
+  }
 }
 // input
 addEventListener('keydown',function(e){
@@ -205,7 +228,7 @@ function animate(){
     // south-west, behind-left of the on-foot Rainwright, looking north-east
     // down the route: cart beside him, cloud cone + Sun-Bell ahead, river
     // only a wedge at the right edge
-    camera.position.set(-118,18.5,72); camera.lookAt(-32,10.5,26);
+    camera.position.set(-127,13.5,81); camera.lookAt(-14,14.5,14); // polish9 lower+further: foreground/mid/background separation
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
     var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;

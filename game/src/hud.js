@@ -34,8 +34,8 @@ RW.drawMap = function(cv,state,big){
   ctx.strokeStyle='rgba(223,244,255,.85)'; ctx.lineWidth=big?3:1.5; ctx.setLineDash([big?16:8,big?22:11]);
   ctx.beginPath(); ctx.moveTo(0,sz(86)); ctx.bezierCurveTo(W*0.3,sz(79),W*0.65,sz(92),W,sz(84)); ctx.stroke();
   ctx.setLineDash([]);
-  if(big){ ctx.fillStyle='#dff4ff'; ctx.font='bold 15px Georgia';
-    ctx.fillText('THE LOW RIVER',W*0.70,sz(88)+6); }
+  if(big){ ctx.fillStyle='#dff4ff'; ctx.font='bold 19px Georgia';
+    ctx.fillText('THE LOW RIVER',W*0.70,sz(88)+7); }
   // districts: the real stepped terraces, retaining walls, plot grids
   RW.DISTRICTS.forEach(function(d,di){
     var plots=RW.PLOTS.filter(function(p){return p.district===di;});
@@ -53,40 +53,43 @@ RW.drawMap = function(cv,state,big){
     // retaining wall on the south face
     ctx.fillStyle='#c4ab7e';
     ctx.fillRect(sx(d.x)-(86/540*W)/2,sz(d.z)+(64/190*H)/2-3,86/540*W,big?5:2.5);
-    // the six seed plots in their real grid, coloured by moisture
+    // polish9: seed plots as broad moisture field-bands, not a dot grid
+    // (verdict: map "reads as an icon grid")
     plots.forEach(function(p){
       var pw=24/540*W, ph=24/190*H;
-      ctx.fillStyle=p.moisture>0.6?'#5a3d24':p.moisture>0.3?'#8a6a42':'#c2a878';
+      ctx.fillStyle=p.moisture>0.6?'rgba(70,130,52,.75)':p.moisture>0.3?'rgba(168,152,62,.75)':'rgba(198,158,92,.85)';
       ctx.fillRect(sx(p.x)-pw/2,sz(p.z)-ph/2,pw,ph);
-      ctx.fillStyle=p.moisture>0.6?'#69d84a':p.moisture>0.3?'#c8d84a':'#e0c07a';
-      for(var r2=0;r2<3;r2++) for(var c2=0;c2<4;c2++){ ctx.beginPath();
-        ctx.arc(sx(p.x)-pw*0.34+c2*pw*0.23,sz(p.z)-ph*0.3+r2*ph*0.3,big?2.6:1.3,0,7); ctx.fill(); }
+      ctx.fillStyle=p.moisture>0.6?'rgba(105,216,74,.5)':p.moisture>0.3?'rgba(200,216,74,.45)':'rgba(224,192,122,.55)';
+      for(var r2=0;r2<3;r2++) ctx.fillRect(sx(p.x)-pw/2,sz(p.z)-ph/2+r2*ph/3,pw,ph/6);
     });
     // houses with red roofs + trees, where they stand in the world
-    for(var hd=0;hd<7;hd++){
+    for(var hd=0;hd<(big?3:7);hd++){
       var hx=sx(d.x-34+((hd*23+di*11)%68)), hy=sz(d.z-30+((hd*31+di*7)%58));
       ctx.fillStyle=d.wall==null?'#f2dfc0':'#f6e7c8';
-      ctx.fillRect(hx-(big?5:2.5),hy-(big?4:2),big?10:5,big?8:4);
+      ctx.fillRect(hx-(big?8:2.5),hy-(big?6:2),big?16:5,big?12:4);
       ctx.fillStyle='#b5522f'; ctx.beginPath();
-      ctx.moveTo(hx-(big?7:3.5),hy-(big?4:2)); ctx.lineTo(hx,hy-(big?10:5));
-      ctx.lineTo(hx+(big?7:3.5),hy-(big?4:2)); ctx.closePath(); ctx.fill();
+      ctx.moveTo(hx-(big?11:3.5),hy-(big?6:2)); ctx.lineTo(hx,hy-(big?16:5));
+      ctx.lineTo(hx+(big?11:3.5),hy-(big?6:2)); ctx.closePath(); ctx.fill();
     }
     ctx.fillStyle='#2e7d32';
-    for(var tr=0;tr<6;tr++){ var tx=sx(d.x-40+((tr*29+di*13)%80)), ty=sz(d.z-38+((tr*41+di*5)%76));
-      ctx.beginPath(); ctx.moveTo(tx-(big?5:2.5),ty); ctx.lineTo(tx,ty-(big?12:6));
-      ctx.lineTo(tx+(big?5:2.5),ty); ctx.closePath(); ctx.fill(); }
+    for(var tr=0;tr<(big?4:6);tr++){ var tx=sx(d.x-40+((tr*29+di*13)%80)), ty=sz(d.z-38+((tr*41+di*5)%76));
+      ctx.beginPath(); ctx.moveTo(tx-(big?8:2.5),ty); ctx.lineTo(tx,ty-(big?20:6));
+      ctx.lineTo(tx+(big?8:2.5),ty); ctx.closePath(); ctx.fill(); }
     if(big){
       var nm=d.name.replace(' Heights','').replace('The ','').toUpperCase();
-      ctx.font='bold 18px Georgia'; ctx.textAlign='center';
-      var nw=ctx.measureText(nm).width+18;
-      ctx.fillStyle='rgba(38,26,14,.82)';
-      ctx.fillRect(sx(d.x)-nw/2,sz(d.z)-26,nw,44);
+      ctx.font='bold 22px Georgia'; ctx.textAlign='center';
+      var nw=ctx.measureText(nm).width+22;
+      ctx.font='bold 15.5px Georgia';
+      nw=Math.max(nw,ctx.measureText((avg>0.6?'GREEN':avg>0.3?'THIRSTY':'CRACKED')+' · '+d.crop).width+22);
+      ctx.font='bold 22px Georgia';
+      ctx.fillStyle='rgba(38,26,14,.80)';
+      ctx.fillRect(sx(d.x)-nw/2,sz(d.z)-32,nw,58);
       ctx.strokeStyle='#f0b83a'; ctx.lineWidth=1.5;
-      ctx.strokeRect(sx(d.x)-nw/2,sz(d.z)-26,nw,44);
+      ctx.strokeRect(sx(d.x)-nw/2,sz(d.z)-32,nw,58);
       ctx.fillStyle='#fff3d6'; ctx.fillText(nm,sx(d.x),sz(d.z)-6);
-      ctx.font='bold 14.5px Georgia';
+      ctx.font='bold 15.5px Georgia';
       ctx.fillStyle=avg>0.6?'#8fe05a':avg>0.3?'#ffe9a8':'#ff9a7a';
-      ctx.fillText((avg>0.6?'GREEN':avg>0.3?'THIRSTY':'CRACKED')+' · '+d.crop,sx(d.x),sz(d.z)+12);
+      ctx.fillText((avg>0.6?'GREEN':avg>0.3?'THIRSTY':'CRACKED')+' · '+d.crop,sx(d.x),sz(d.z)+17);
       ctx.textAlign='left';
     }
   });
@@ -100,7 +103,7 @@ RW.drawMap = function(cv,state,big){
   ctx.fillStyle='#ffd23a';
   for(var ri=0;ri<=8;ri++){ var rt=ri/8;
     ctx.beginPath(); ctx.arc(sx(-120+rt*300),sz(56)-((rt>0.82)?(rt-0.82)*160:0),big?3.6:2,0,7); ctx.fill(); }
-  if(big){ ctx.fillStyle='#5a3d22'; ctx.font='bold 15px Georgia';
+  if(big){ ctx.fillStyle='#5a3d22'; ctx.font='bold 17px Georgia';
     ctx.fillText('SAIL-CART ROAD · fare 2 chimes',W*0.30,sz(56)+24);
     ctx.fillStyle='#7d2c08'; ctx.fillText('ROUTE TO SUNSTEP 640 m',W*0.52,sz(56)-14); }
   // the Sun-Bell arch at Sunstep's east edge
@@ -111,11 +114,13 @@ RW.drawMap = function(cv,state,big){
   ctx.fillStyle='#f0b83a'; ctx.beginPath();
   ctx.moveTo(bx-(big?9:4.5),by+(big?8:4)); ctx.lineTo(bx,by-(big?16:8));
   ctx.lineTo(bx+(big?9:4.5),by+(big?8:4)); ctx.closePath(); ctx.fill();
-  if(big){ ctx.fillStyle='#7d1c0a'; ctx.font='bold 16px Georgia'; ctx.textAlign='center';
-    ctx.fillText('SUN-BELL',bx,by+44); ctx.textAlign='left'; }
+  if(big){ ctx.fillStyle='#7d1c0a'; ctx.font='bold 19px Georgia'; ctx.textAlign='center';
+    ctx.fillText('SUN-BELL',bx,by+76); ctx.textAlign='left'; }
   // landmarks as gold stars
-  ctx.fillStyle='#ffd23a'; ctx.font='bold '+(big?17:10)+'px Georgia';
-  RW.LANDMARKS.forEach(function(L){ ctx.fillText('★',sx(L.x)-6,sz(L.z)+6); });
+  if(big){ ctx.fillStyle='rgba(255,210,58,.9)';
+    RW.LANDMARKS.forEach(function(L){ ctx.beginPath(); ctx.arc(sx(L.x),sz(L.z),3.4,0,7); ctx.fill(); });
+  } else { ctx.fillStyle='#ffd23a'; ctx.font='bold 10px Georgia';
+    RW.LANDMARKS.forEach(function(L){ ctx.fillText('★',sx(L.x)-6,sz(L.z)+6); }); }
   // the one cloud, raining on the terrace below it
   var cx=sx(state.cloud.x), cy=sz(state.cloud.z);
   ctx.fillStyle='rgba(80,170,230,.40)'; ctx.beginPath();
@@ -140,14 +145,14 @@ RW.drawMap = function(cv,state,big){
   ctx.beginPath(); ctx.moveTo(px+(big?14:7),py); ctx.lineTo(px-(big?9:4.5),py-(big?9:4.5));
   ctx.lineTo(px-(big?4:2),py); ctx.lineTo(px-(big?9:4.5),py+(big?9:4.5));
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  if(big){ ctx.fillStyle='#7d1c0a'; ctx.font='bold 15px Georgia';
-    ctx.fillText('YOU — ON FOOT',px-44,py-18); }
+  if(big){ ctx.fillStyle='#7d1c0a'; ctx.font='bold 17px Georgia';
+    ctx.fillText('YOU — ON FOOT',px-124,py+6); }
   // meet marker, north arrow, scale bar, wind
   var lm=RW.DISTRICTS[2];
   ctx.fillStyle='#ff5a3a'; ctx.font='bold '+(big?26:15)+'px Georgia';
   ctx.fillText('★',sx(lm.x)-8,sz(lm.z)-34);
-  if(big){ ctx.font='bold 15px Georgia'; ctx.fillStyle='#7d1c0a';
-    ctx.fillText('MEET MAREN 16:40',sx(lm.x)-118,sz(lm.z)-62); }
+  if(big){ ctx.font='bold 17px Georgia'; ctx.fillStyle='#7d1c0a';
+    ctx.fillText('MEET MAREN 16:40',sx(lm.x)-158,sz(lm.z)-82); }
   if(big){
     ctx.fillStyle='#274a2e'; ctx.font='bold 20px Georgia';
     ctx.fillText('N ↑',W-52,30);

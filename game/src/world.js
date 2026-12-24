@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Terraced valley builder: districts, plots, houses, landmarks, river, road.
 window.RW = window.RW || {};
-RW.mat = function(c,r){ return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.9:r,flatShading:true}); };
+RW.mat = function(c,r){ return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.9:r,flatShading:false}); };
 RW.box = function(w,h,d,c,x,y,z,ry){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),RW.mat(c));
   m.position.set(x,y,z); if(ry)m.rotation.y=ry; m.castShadow=true; m.receiveShadow=true; return m;
@@ -21,16 +21,16 @@ RW.buildWorld = function(scene){
     side:THREE.BackSide,depthWrite:false,
     vertexShader:'varying vec3 vP; void main(){vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'varying vec3 vP; void main(){float h=normalize(vP).y*0.5+0.5;'+
-      'vec3 top=vec3(0.08,0.34,0.78); vec3 mid=vec3(0.99,0.66,0.34); vec3 low=vec3(1.0,0.42,0.16);'+
-      'vec3 c=h>0.52?mix(mid,top,(h-0.52)/0.30):mix(low,mid,h/0.52); gl_FragColor=vec4(c,1.0);}'
+      'vec3 top=vec3(0.17,0.43,0.80); vec3 mid=vec3(0.98,0.71,0.43); vec3 low=vec3(1.0,0.55,0.27);'+
+      'vec3 c=h>0.50?mix(mid,top,smoothstep(0.50,0.92,h)):mix(low,mid,smoothstep(0.06,0.50,h)); gl_FragColor=vec4(c,1.0);}'
   }));
   scene.add(sky);
   // distant mountains
   for(var i=0;i<26;i++){
     var a=i/26*Math.PI*2, r=640+((i*73)%140);
-    var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x4663a8:0x64479e,Math.cos(a)*r,30,Math.sin(a)*r-80,6);
+    var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x4663a8:0x64479e,Math.cos(a)*r,30,Math.sin(a)*r-80,10);
     m.castShadow=false; scene.add(m);
-    var cap=RW.cone(26,34,0xf4f0e6,Math.cos(a)*r,30+((120+((i*53)%110))/2)-8,Math.sin(a)*r-80,6);
+    var cap=RW.cone(26,34,0xf4f0e6,Math.cos(a)*r,30+((120+((i*53)%110))/2)-8,Math.sin(a)*r-80,10);
     cap.castShadow=false; scene.add(cap);
   }
   // low sun disc + glow on the eastern horizon (golden hour)
@@ -82,7 +82,19 @@ RW.buildWorld = function(scene){
     disc.position.set(B[0],B[1]+0.1,B[2]); scene.add(disc);
   }
   // valley floor + river
-  var floor=RW.box(620,4,300,0x6f9e3e,0,-4,0); floor.castShadow=false; scene.add(floor);
+  // polish9 terrain gradient: dark rich foreground -> warm hazed distance
+  var floorGeo=new THREE.PlaneGeometry(620,300,24,12);
+  var fpos=floorGeo.attributes.position, fcols=[];
+  var cNear=new THREE.Color(0x4e7d30), cFar=new THREE.Color(0xa8a85e), cEast=new THREE.Color(0xb8863a);
+  for(var fv=0;fv<fpos.count;fv++){
+    var fz=-fpos.getY(fv), fx=fpos.getX(fv); // plane local y -> world -z
+    var fc=cNear.clone().lerp(cFar,Math.max(0,Math.min(1,(70-fz)/220)));
+    fc.lerp(cEast,Math.max(0,Math.min(1,(fx-60)/300))*0.35);
+    fcols.push(fc.r,fc.g,fc.b);
+  }
+  floorGeo.setAttribute('color',new THREE.Float32BufferAttribute(fcols,3));
+  var floor=new THREE.Mesh(floorGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95}));
+  floor.rotation.x=-Math.PI/2; floor.position.y=-1.9; floor.receiveShadow=true; scene.add(floor);
   var river=new THREE.Mesh(new THREE.PlaneGeometry(600,26),
     new THREE.MeshStandardMaterial({color:0x0f7fc0,roughness:0.25,metalness:0.1,transparent:true,opacity:0.92}));
   river.rotation.x=-Math.PI/2; river.position.set(0,0.4,88); river.receiveShadow=true; scene.add(river);
@@ -114,7 +126,7 @@ RW.buildWorld = function(scene){
     for(var tr=0;tr<9;tr++){
       var tx=d.x-40+((tr*29+di*13)%80), tz=d.z-38+((tr*41+di*5)%76);
       scene.add(RW.cyl(0.35,0.5,3.4,0x6b4a2a,tx,d.y+0.8,tz,6));
-      var crown=RW.cone(2.6+((tr+di)%3)*0.5,6,tr%2?0x2e7d32:0x43a047,tx,d.y+5.4,tz,7);
+      var crown=RW.cone(2.6+((tr+di)%3)*0.5,6,tr%2?0x2e7d32:0x43a047,tx,d.y+5.4,tz,10);
       scene.add(crown); anim.trees.push(crown);
     }
     // banners on poles

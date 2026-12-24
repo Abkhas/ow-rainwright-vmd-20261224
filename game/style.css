@@ -142,3 +142,29 @@ body.shot-cart #quest{display:none}
 
 /* polish8 r3 eye-fix: clock fits edge panel */
 #clock b{font-size:17.5px}
+
+/* polish9 (verdict: "large bottom panel and dense small text", rival HUD
+   cleaner): bottom decision bar + counts strip smaller, translucent, lower;
+   prices stay giant; quest/edge/compass lightened to match. */
+body.shot-cover #cards{bottom:33px;background:rgba(38,26,14,.44);
+ border:1px solid rgba(201,168,106,.55);border-radius:12px;padding:1px 3px;
+ box-shadow:0 3px 10px rgba(0,0,0,.28)}
+body.shot-cover .card{min-width:188px;padding:3px 10px 4px}
+body.shot-cover .card+.card{border-left:1px solid rgba(201,168,106,.35)}
+body.shot-cover .card.sel{background:rgba(240,184,58,.20)}
+body.shot-cover .card b{font-size:13px;letter-spacing:.5px;color:#ffe9bd;white-space:nowrap}
+body.shot-cover .card .price{font-size:30px;text-shadow:0 2px 4px rgba(0,0,0,.55)}
+body.shot-cover .card small{font-size:11.5px;color:rgba(255,233,189,.88)}
+body.shot-cover #counts{bottom:7px;font-size:12px;letter-spacing:.8px;
+ padding:3px 13px;background:rgba(38,26,14,.44);border:1px solid rgba(240,184,58,.55);
+}
+body.shot-cover #quest,body.shot-cart #quest{background:rgba(38,26,14,.60);
+ border-width:1.5px}
+#quest span{font-size:14px}
+body.shot-cover #edge,body.shot-cart #edge{background:rgba(38,26,14,.60);
+ border-width:1.5px}
+body.shot-cover #compass,body.shot-cart #compass{background:rgba(38,26,14,.48)}
+body.shot-cover #minimap,body.shot-cart #minimap{border-width:1.5px;opacity:.94}
+body.shot-cart #contract{background:rgba(38,26,14,.58);border-width:1.5px}
+.plan{background:rgba(43,30,16,.72)}
+#dialogue{background:rgba(38,26,14,.86)}
