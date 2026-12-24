@@ -95,15 +95,15 @@ RW.buildWorld = function(scene){
     side:THREE.BackSide,depthWrite:false,
     vertexShader:'varying vec3 vP; void main(){vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'varying vec3 vP; void main(){float h=normalize(vP).y*0.5+0.5;'+
-      'vec3 top=vec3(0.10,0.32,0.72); vec3 mid=vec3(0.96,0.62,0.34); vec3 low=vec3(0.98,0.47,0.22);'+
-      'vec3 c=h>0.54?mix(mid,top,smoothstep(0.54,0.88,h)):mix(low,mid,smoothstep(0.10,0.54,h)); gl_FragColor=vec4(c,1.0);}'
+      'vec3 top=vec3(0.22,0.52,0.95); vec3 mid=vec3(0.72,0.87,0.98); vec3 low=vec3(1.0,0.93,0.74);'+
+      'vec3 c=h>0.54?mix(mid,top,smoothstep(0.54,0.88,h)):mix(low,mid,smoothstep(0.10,0.54,h)); gl_FragColor=vec4(c,1.0);}' // polish15 daylight sky, pale gold horizon
   }));
   scene.add(sky);
   // distant mountains
   for(var i=0;i<26;i++){
     var a=i/26*Math.PI*2, r=640+((i*73)%140);
     var m=RW.cone(90+((i*37)%70),120+((i*53)%110),i%2?0x4663a8:0x64479e,Math.cos(a)*r,30,Math.sin(a)*r-80,10);
-    m.material=RW.tmat('stone',i%2?0x55639e:0x63548e,6,4); // polish14: fogged horizon, mountains stop competing with the route
+    m.material=new THREE.MeshStandardMaterial({color:i%2?0xb9c9e6:0xc4b4dc,roughness:1}); // polish15 pale daylight mountains
     m.castShadow=false; scene.add(m);
     var cap=RW.cone(26,34,0xf4f0e6,Math.cos(a)*r,30+((120+((i*53)%110))/2)-8,Math.sin(a)*r-80,10);
     cap.castShadow=false; scene.add(cap);
@@ -113,7 +113,7 @@ RW.buildWorld = function(scene){
     new THREE.MeshBasicMaterial({color:0xffe9a8,fog:false}));
   sunDisc.position.set(760,120,-330); sunDisc.lookAt(0,40,0); scene.add(sunDisc);
   var sunGlow=new THREE.Mesh(new THREE.CircleGeometry(105,28),
-    new THREE.MeshBasicMaterial({color:0xff9a3a,transparent:true,opacity:0.35,fog:false}));
+    new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.18,fog:false}));
   sunGlow.position.set(770,120,-338); sunGlow.lookAt(0,40,0); scene.add(sunGlow);
   // THE SUN-BELL: colossal bell arch over Sunstep, the horizon landmark
   var bell=new THREE.Group(); bell.position.set(214,2,-18); bell.scale.setScalar(1.58);
@@ -144,12 +144,12 @@ RW.buildWorld = function(scene){
   // one acting shot; the ribbon must read at 384px.
   var routePts=[[-175,2.3,56],[-95,2.3,56],[0,2.3,56],[90,2.6,54],
     [155,9,32],[198,26.5,-15]];
-  var routeMat=new THREE.MeshStandardMaterial({color:0xc85a18,emissive:0x8a3c08,
-    emissiveIntensity:0.38,roughness:0.75});
+  var routeMat=new THREE.MeshStandardMaterial({color:0xe86a1a,emissive:0xc85408,
+    emissiveIntensity:0.55,roughness:0.7}); // polish15 wider, brighter route in frame
   for(var rp=0;rp<routePts.length-1;rp++){
     var A=routePts[rp],B=routePts[rp+1];
     var dx=B[0]-A[0],dz=B[2]-A[2],len=Math.hypot(dx,dz);
-    var seg=new THREE.Mesh(new THREE.BoxGeometry(len,0.55,4.6),routeMat);
+    var seg=new THREE.Mesh(new THREE.BoxGeometry(len,0.55,7.6),routeMat);
     seg.position.set((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);
     seg.rotation.y=-Math.atan2(dz,dx); seg.rotation.z=Math.atan2(B[1]-A[1],len);
     seg.receiveShadow=true; scene.add(seg);
@@ -157,11 +157,23 @@ RW.buildWorld = function(scene){
       new THREE.MeshStandardMaterial({color:0xe89a34,emissive:0xb8640c,emissiveIntensity:0.45}));
     disc.position.set(B[0],B[1]+0.1,B[2]); scene.add(disc);
   }
+  // polish15 route trails drawn on the world: pale stepping discs branch
+  // off the main road up the terraces to Lowmill, Goatfall and Sunstep, so
+  // the cover reads as a crossed world with choices, not one road.
+  var trailMat=new THREE.MeshStandardMaterial({color:0xf6e3ae,emissive:0x9a742a,emissiveIntensity:0.5,roughness:0.8});
+  [[-56,56,-48,30],[-48,30,-40,14],[20,55,34,22],[34,22,38,2],[96,53,116,30],[116,30,132,16]].forEach(function(t){
+    var steps=Math.max(3,Math.round(Math.hypot(t[2]-t[0],t[3]-t[1])/9));
+    for(var ts=0;ts<=steps;ts++){
+      var disc2=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,0.5,12),trailMat);
+      disc2.position.set(t[0]+(t[2]-t[0])*ts/steps,2.6+ts*0.55,t[1]+(t[3]-t[1])*ts/steps);
+      disc2.receiveShadow=true; scene.add(disc2);
+    }
+  });
   // valley floor + river
   // polish9 terrain gradient: dark rich foreground -> warm hazed distance
   var floorGeo=new THREE.PlaneGeometry(620,300,72,36);
   var fpos=floorGeo.attributes.position, fcols=[];
-  var cNear=new THREE.Color(0x3d6b28), cFar=new THREE.Color(0x8a9a6a), cEast=new THREE.Color(0xa87a3e);
+  var cNear=new THREE.Color(0x5c8f36), cFar=new THREE.Color(0xaebc82), cEast=new THREE.Color(0xc09a52); // polish15 sunlit terrain
   for(var fv=0;fv<fpos.count;fv++){
     var fz=-fpos.getY(fv), fx=fpos.getX(fv); // plane local y -> world -z
     var fc=cNear.clone().lerp(cFar,Math.max(0,Math.min(1,(70-fz)/220)));
@@ -182,14 +194,14 @@ RW.buildWorld = function(scene){
   var floor=new THREE.Mesh(floorGeo,new THREE.MeshStandardMaterial(
     {map:RW.tex('grass',46,22),vertexColors:true,roughness:0.95}));
   floor.rotation.x=-Math.PI/2; floor.position.y=-1.9; floor.receiveShadow=true; scene.add(floor);
-  var river=new THREE.Mesh(new THREE.PlaneGeometry(600,26),
-    new THREE.MeshStandardMaterial({map:RW.tex('water',30,2),color:0x7fb8dc,roughness:0.18,metalness:0.18,transparent:true,opacity:0.97}));
-  river.rotation.x=-Math.PI/2; river.position.set(0,0.4,88); river.receiveShadow=true; scene.add(river);
+  var river=new THREE.Mesh(new THREE.PlaneGeometry(600,19), // polish15 narrower river, terrain/route own the frame
+    new THREE.MeshStandardMaterial({map:RW.tex('water',30,2),color:0xaed8f0,roughness:0.18,metalness:0.18,transparent:true,opacity:0.97}));
+  river.rotation.x=-Math.PI/2; river.position.set(0,0.4,91); river.receiveShadow=true; scene.add(river);
   anim.river=river;
   for(i=0;i<40;i++){ var foam=RW.box(3+((i*13)%5),0.12,0.7,0xdff4ff,-290+i*15,0.55,80+((i*29)%16));
     foam.castShadow=false; scene.add(foam); }
   // sandy banks + scattered boulders so the river sits IN the terrain
-  [73.5,102.5].forEach(function(bz){ var bank=RW.tbox(600,0.8,4.5,'dirt',0xe8d2a0,0,0.15,bz);
+  [80.5,101.5].forEach(function(bz){ var bank=RW.tbox(600,0.8,4.5,'dirt',0xe8d2a0,0,0.15,bz);
     bank.castShadow=false; scene.add(bank); });
   for(i=0;i<46;i++){ var bx2=-295+i*13+((i*37)%7), bz2=(i%2?74.5:101.5)+((i*29)%3);
     scene.add(RW.rock(0.9+((i*13)%10)*0.16,bx2,0.5,bz2)); }

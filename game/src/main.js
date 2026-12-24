@@ -8,22 +8,22 @@ var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.18;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.34; // polish15 daylight clarity
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xc9a58e,190,980); // polish12 aerial perspective: cool mauve haze, distance separates
+scene.fog=new THREE.Fog(0xdceaf2,280,1250); // polish15 bright open horizon: pale daylight haze, landmarks stay readable
 var camera=new THREE.PerspectiveCamera(58,1,0.1,2000);
 function resize(){ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
 // golden-hour light
-var sun=new THREE.DirectionalLight(0xffb060,2.15);
-sun.position.set(300,165,-150); sun.castShadow=true; // polish12 low eastern sun: modelling + long shadows
+var sun=new THREE.DirectionalLight(0xffe6b8,2.35);
+sun.position.set(260,330,-120); // polish15 high daylight sun sun.castShadow=true; // polish12 low eastern sun: modelling + long shadows
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-330; sun.shadow.camera.right=330;
 sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100; sun.shadow.bias=-0.0006;
 scene.add(sun);
-var hemi=new THREE.HemisphereLight(0x8fb8e8,0x5a4630,0.68); scene.add(hemi);
-var fill=new THREE.DirectionalLight(0xffe0b8,0.52); fill.position.set(-200,120,260); scene.add(fill); // polish12 soft fill, no shadow
+var hemi=new THREE.HemisphereLight(0xcfe6ff,0x8a9a5a,1.0); // polish15 lifted sky/ground bounce scene.add(hemi);
+var fill=new THREE.DirectionalLight(0xfff0d0,0.7); fill.position.set(-200,120,260); scene.add(fill); // polish12 soft fill, no shadow
 var warm=new THREE.PointLight(0xffb84a,1.1,90); warm.position.set(-48,26,150); scene.add(warm);
 
 var anim=RW.buildWorld(scene);
@@ -73,13 +73,13 @@ if(shot==='cover'){
   // mid-stride on the orange route, towing the raining cloud by kite-lines,
   // sail-cart rolling beside/behind him — foot AND vehicle traversal in one
   // acting shot, rain cone over the terrace ahead, Sun-Bell on the horizon.
-  state.mode='foot'; state.cartX=-12; state.cartDir=1;
-  cart.group.scale.setScalar(1.35);
-  state.player.set(-112,1.6,54); camera.fov=62; camera.updateProjectionMatrix(); state.yaw=Math.PI/2; state.pitch=0.10;
+  state.mode='foot'; state.cartX=-73; // polish15 r2 cart clear of hero silhouette state.cartDir=1; // polish15 sail-cart beside hero, centre-frame
+  cart.group.scale.setScalar(1.6);
+  state.player.set(-102,1.6,54); camera.fov=64; camera.updateProjectionMatrix(); state.yaw=Math.PI/2; state.pitch=0.10;
   state.walkT=0.95; // frozen mid-stride: legs split, arms opposed
-  state.cloud.set(-22,55,16); cloud.group.scale.setScalar(1.9); state.contractLock=true;
+  state.cloud.set(-28,58,10); cloud.group.scale.setScalar(1.9); state.contractLock=true;
   state.bannerLock=true;
-  player.scale.setScalar(2.35);
+  player.scale.setScalar(2.55); // polish15 large acting character centre
   // lantern in the swinging hand: a traveller crossing the world on foot
   var lantern=new THREE.Group();
   lantern.add(RW.cyl(0.1,0.1,1.6,0x3a2a18,0,0.9,0,6));
@@ -96,7 +96,7 @@ if(shot==='cover'){
   document.getElementById('banner').textContent='04:30 TO THE SUN-BELL';
   document.getElementById('compass').innerHTML='<span id="compassMark">\u25c6 SUN-BELL 640 m \u2192</span>';
   document.getElementById('counts').textContent=
-    '6 DISTRICTS · 36 PLOTS · 24 CONTRACTS';
+    '1.1 km\u00b2 VALLEY \u00b7 18 LANDMARKS \u00b7 36 PLOTS \u00b7 24 CONTRACTS'; // polish15 footer scale line
   // polish8 depth in-world (verdict: depth "asserted in counters and a modal
   // panel rather than shown in world interaction"): rival Vey racing the same
   // route ahead, farmer Pell hoeing a cracked thirsty plot beside the road.
@@ -252,7 +252,7 @@ function animate(){
     // south-west, behind-left of the on-foot Rainwright, looking north-east
     // down the route: cart beside him, cloud cone + Sun-Bell ahead, river
     // only a wedge at the right edge
-    camera.position.set(-146,20,84); camera.lookAt(8,15,4); // polish14: on the road axis - one orange route vanishing to the Sun-Bell, hero left-third, cloud+rival on the route, river only a corner wedge
+    camera.position.set(-154,28,88); camera.lookAt(-2,15,-12); // polish15 r2 river wedge shrinks, horizon widens // polish15 wider/brighter horizon: hero+cart centre, route trails + landmark towers to the Sun-Bell
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
     var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;

@@ -248,3 +248,19 @@ body.shot-cover #counts{background:rgba(22,16,9,.86);border:1px solid rgba(201,1
  color:#ffe9bd;text-shadow:none;bottom:6px}
 body.shot-cart #contract{background:rgba(22,16,9,.88);border:1px solid rgba(201,168,106,.65);
  border-radius:9px;padding:5px 11px;text-shadow:none}
+
+/* polish15 bright open horizon: landmark distance labels on cover,
+   consequence sub-lines back on the priced fork, footer scale legible
+   at 384, direct-control prompt inside the quest block (still 5 blocks:
+   quest / guide / clock / decision bar / footer). */
+body.shot-cover #labels{display:block}
+body.shot-cover .label{background:rgba(22,16,9,.82);padding:2px 8px;font-size:13px}
+body.shot-cover .card{min-width:206px}
+body.shot-cover .card .price{font-size:27px}
+body.shot-cover .card small{display:block;font-size:11.5px;line-height:1.25;color:#ffe9bd;white-space:normal}
+body.shot-cover #counts{font-size:15px;font-weight:bold;letter-spacing:.6px;padding:4px 16px}
+#quest .ctl{font-size:12px;color:#ffd98a;letter-spacing:.3px}
+
+/* polish15 r3: clock fits edge panel */
+body.shot-cover #edge,body.shot-cart #edge{width:168px}
+#clock b{font-size:14.5px}
