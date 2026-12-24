@@ -71,13 +71,13 @@ if(shot==='cover'){
   // mid-stride on the orange route, towing the raining cloud by kite-lines,
   // sail-cart rolling beside/behind him — foot AND vehicle traversal in one
   // acting shot, rain cone over the terrace ahead, Sun-Bell on the horizon.
-  state.mode='foot'; state.cartX=-57; state.cartDir=1;
-  cart.group.scale.setScalar(1.55);
-  state.player.set(-92,1.6,51); state.yaw=Math.PI/2; state.pitch=0.10;
+  state.mode='foot'; state.cartX=-28; state.cartDir=1;
+  cart.group.scale.setScalar(1.7);
+  state.player.set(-94,1.6,52); state.yaw=Math.PI/2; state.pitch=0.10;
   state.walkT=0.95; // frozen mid-stride: legs split, arms opposed
-  state.cloud.set(-26,50,0); cloud.group.scale.setScalar(1.65); state.contractLock=true;
+  state.cloud.set(8,58,-16); cloud.group.scale.setScalar(1.65); state.contractLock=true;
   state.bannerLock=true;
-  player.scale.setScalar(2.3);
+  player.scale.setScalar(2.78);
   // lantern in the swinging hand: a traveller crossing the world on foot
   var lantern=new THREE.Group();
   lantern.add(RW.cyl(0.1,0.1,1.6,0x3a2a18,0,0.9,0,6));
@@ -86,6 +86,11 @@ if(shot==='cover'){
   lantern.add(lampBall);
   lantern.add(RW.cone(0.95,0.7,0x5a3d22,0,0.85,0,8));
   lantern.position.set(2.1,2.9,0.9); player.add(lantern);
+  var staff=new THREE.Group();
+  staff.add(RW.cyl(0.11,0.14,9.5,0x6b4a2a,0,0,0,8));
+  var staffBell=RW.cyl(0.32,0.62,0.95,0xf0b83a,0.55,4.35,0,10); staff.add(staffBell);
+  staff.add(RW.box(0.08,1.5,0.5,0xc02a20,-0.4,4.1,0));
+  staff.position.set(1.75,3.4,0.7); staff.rotation.z=0.16; player.add(staff);
   document.getElementById('banner').textContent='04:30 TO THE SUN-BELL';
   document.getElementById('counts').textContent=
     'WASD WALK · E CART · M MAP · 6 DISTRICTS · 18 LANDMARKS · 36 PLOTS · 24 CONTRACTS';
@@ -93,7 +98,7 @@ if(shot==='cover'){
   // panel rather than shown in world interaction"): rival Vey racing the same
   // route ahead, farmer Pell hoeing a cracked thirsty plot beside the road.
   npcs[8].fig.scale.setScalar(2.0);
-  npcs[8].fig.position.set(-58,1.6,45); npcs[8].fig.rotation.y=Math.PI/2;
+  npcs[8].fig.position.set(-12,1.6,43); npcs[8].fig.rotation.y=Math.PI/2;
   npcs[6].fig.scale.setScalar(1.4);
   npcs[6].fig.position.set(-47,1.6,63); npcs[6].fig.rotation.y=-2.2;
   RW.walkPose(npcs[6].fig,0.4,0.25);
@@ -102,7 +107,7 @@ if(shot==='cover'){
   // cracked thirsty plot: pale slab, dark crack furrows, wilted sprouts,
   // a dry irrigation channel running to it from the road
   var plot=new THREE.Group();
-  plot.add(RW.box(30,1.1,17,0xc8a468,0,0,0));
+  plot.add(RW.tbox(30,1.1,17,'crack',0xe8cc96,0,0,0));
   for(var fi=0;fi<5;fi++) plot.add(RW.box(27,0.35,1.1,0x6a4a26,0,0.65,-6.4+fi*3.2));
   for(var wi=0;wi<14;wi++){ var sprout=RW.cone(0.85,2.6,wi%3?0xd8c05a:0xa8a83e,
     -12+(wi*1.85)%25,1.7,-6+(wi*2.7)%12,5); sprout.rotation.z=0.5; plot.add(sprout); }
@@ -114,14 +119,18 @@ if(shot==='cover'){
   // terraces and Sun-Bell.
   for(var gi=0;gi<26;gi++){
     var gx=-124+((gi*37)%78), gz=63+((gi*23)%12);
-    var tuft=RW.cone(1.5+((gi*7)%3)*0.55,4.6+((gi*11)%3)*1.1,gi%3?0x4e8c3a:0x6fae3e,gx,2.6,gz,8);
-    tuft.rotation.z=((gi%5)-2)*0.09; scene.add(tuft);
+    if(gi%3===1){ var fb=new THREE.Mesh(new THREE.SphereGeometry(1.6+((gi*7)%3)*0.5,9,7),
+        RW.tmat('grass',gi%2?0x4e9440:0x357a4a,2,2));
+      fb.position.set(gx,2.2,gz); fb.scale.y=0.7; fb.castShadow=true; scene.add(fb); }
+    else { var tuft=RW.cone(1.1+((gi*7)%3)*0.4,3.4+((gi*11)%3)*0.9,gi%3?0x4e8c3a:0x6fae3e,gx,2.2,gz,8);
+      tuft.material=RW.tmat('grass',gi%3?0x6fae5a:0x8fbc6a,2,2);
+      tuft.rotation.z=((gi%5)-2)*0.09; scene.add(tuft); }
     if(gi%3===0){ var fl=new THREE.Mesh(new THREE.SphereGeometry(0.42,8,6),
       new THREE.MeshStandardMaterial({color:[0xffd23a,0xff8ab0,0xfff3d6][gi%3],emissive:0x664411,emissiveIntensity:0.35}));
       fl.position.set(gx+1.1,4.4+((gi*11)%3),gz+0.6); scene.add(fl); }
   }
-  for(var fp=0;fp<5;fp++) scene.add(RW.cyl(0.32,0.4,5.6,0x6b4a2a,-120+fp*7.5,3.4,67.5-fp*0.7,7));
-  var rail=RW.box(31,0.45,0.45,0x8a6a42,-105,5.4,66.1); rail.rotation.y=0.093; scene.add(rail);
+  for(var fp=0;fp<5;fp++) scene.add(RW.cyl(0.24,0.3,4.4,0x6b4a2a,-118+fp*7.5,2.9,66.5-fp*0.7,7));
+  var rail=RW.tbox(31,0.34,0.34,'wood',0xd8b088,-103,4.7,65.1); rail.rotation.y=0.093; scene.add(rail);
   for(var rd2=0;rd2<11;rd2++){
     var reed=RW.cone(0.5,4.2+((rd2*13)%4)*0.9,rd2%2?0x3a7d5a:0x5a9e4a,-44+rd2*5.4,2.4,77.5+((rd2*7)%4),6);
     reed.rotation.z=((rd2%5)-2)*0.07; scene.add(reed);
@@ -176,7 +185,7 @@ function animate(){
     if(shot==='cover'){
       // face east down the route, back three-quarter to camera: one hand up
       // on the cloud's kite-lines, lantern arm swinging against the stride
-      player.rotation.y=Math.PI/2; player.rotation.x=0.10;
+      player.rotation.y=Math.PI/2-0.62; player.rotation.x=0.10; // three-quarter: face+beard read
       player.userData.armL.rotation.x=-2.05; player.userData.armL.rotation.z=0.35;
       player.userData.armR.rotation.x=0.55; player.userData.armR.rotation.z=-0.30;
     }
@@ -190,7 +199,7 @@ function animate(){
   cloud.rain.position.y=-((t*26)%8);
   cloud.shadow.position.set(state.cloud.x+14,1.6,state.cloud.z+8);
   lines.forEach(function(l,i){
-    var hand=player.position.clone(); hand.y+=(shot==='cover'?13.5:7.6); hand.x+=(i?1.4:-1.4);
+    var hand=player.position.clone(); hand.y+=(shot==='cover'?16.2:7.6); hand.x+=(i?1.4:-1.4);
     var top=state.cloud.clone(); top.y-=4; top.x+=(i?7:-7);
     l.geometry.setFromPoints([hand,top]);
   });
@@ -228,7 +237,7 @@ function animate(){
     // south-west, behind-left of the on-foot Rainwright, looking north-east
     // down the route: cart beside him, cloud cone + Sun-Bell ahead, river
     // only a wedge at the right edge
-    camera.position.set(-127,13.5,81); camera.lookAt(-14,14.5,14); // polish9 lower+further: foreground/mid/background separation
+    camera.position.set(-125,12.5,80); camera.lookAt(-16,15,14); // polish10 closer: hero figure dominates, valley behind
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
     var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;
