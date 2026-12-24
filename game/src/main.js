@@ -47,17 +47,18 @@ var keeper=npcs[0].fig;
 document.getElementById('schedule').textContent=
   RW.SCHEDULE.map(function(s){return s[0]+' '+s[1];}).join('  ·  ');
 // shot staging
-if(shot==='map'){ document.getElementById('mapOverlay').style.display='flex'; }
+if(shot==='map'){ document.getElementById('mapOverlay').style.display='flex';
+  state.player.set(-82,2.2,46); state.cloud.set(-22,40,4); state.cartX=-104; }
 if(shot==='interior'){
   state.inside=true; state.player.set(-48,10,150); hemi.intensity=1.4; sun.intensity=1.2;
   keeper.scale.setScalar(1.85); keeper.position.set(-50,10.5,141); warm.position.set(-48,24,150); warm.intensity=6.5; keeper.rotation.y=0.25;
   RW.walkPose(keeper,0.7,0.15);
   keeper.userData.armR.rotation.x=-1.15; keeper.userData.armR.rotation.z=-0.85; // pointing at the price board
   document.getElementById('dialogue').style.display='block';
-  player.scale.setScalar(1.0); player.position.set(-41,10.5,158); player.rotation.y=-2.2;
+  player.scale.setScalar(1.5); player.position.set(-40,10.5,159); player.rotation.y=-2.2;
 }
 if(shot==='cart'){
-  state.mode='cart'; state.cartX=-70; state.cartDir=1;
+  state.mode='cart'; state.cartX=-70; state.cartDir=1; cart.group.scale.setScalar(1.25); player.scale.setScalar(1.45);
   state.player.set(-70,4.6,56); state.cloud.set(-38,48,16);
   state.bannerLock=true; state.contractLock=true; document.getElementById('banner').textContent='SAIL-CART TO LOWMILL 380 m · FARE 2 CHIMES · 16:31';
   document.getElementById('contract').textContent='MEET MAREN AT LOWMILL 16:40 · STORE LOCKS · −40 SEED IF LATE';
@@ -65,16 +66,30 @@ if(shot==='cart'){
   document.getElementById('compassMark').textContent='◆ LOWMILL 380 m';
 }
 if(shot==='cover'){
-  // polish6: cover ON the sail-cart DRIVING the orange route — Rainwright
-  // aboard at the bow holding the cloud's kite-lines, sail full, dust trail,
-  // route ribbon running ahead under the wheels to the Sun-Bell.
-  state.mode='cart'; state.cartX=-95; state.cartDir=1;
-  cart.group.scale.setScalar(1.6);
-  state.player.set(-88.4,6.2,60.8); state.yaw=-1.35; state.pitch=0.10;
-  state.cloud.set(2,42,-6); cloud.group.scale.setScalar(1.5); state.contractLock=true;
+  // polish7 (duel verdict: "no on-foot character is shown", systems "claimed
+  // in text overlays rather than shown in play"): Rainwright LARGE on foot
+  // mid-stride on the orange route, towing the raining cloud by kite-lines,
+  // sail-cart rolling beside/behind him — foot AND vehicle traversal in one
+  // acting shot, rain cone over the terrace ahead, Sun-Bell on the horizon.
+  state.mode='foot'; state.cartX=-68; state.cartDir=1;
+  cart.group.scale.setScalar(1.35);
+  state.player.set(-88,1.6,51); state.yaw=Math.PI/2; state.pitch=0.10;
+  state.walkT=0.95; // frozen mid-stride: legs split, arms opposed
+  state.cloud.set(-6,52,-8); cloud.group.scale.setScalar(1.5); state.contractLock=true;
   state.bannerLock=true;
-  player.scale.setScalar(1.6);
-  document.getElementById('banner').textContent='SAIL-CART TO SUNSTEP — 04:30 TO THE SUN-BELL · 40 SEED AT RISK';
+  player.scale.setScalar(2.1);
+  // lantern in the swinging hand: a traveller crossing the world on foot
+  var lantern=new THREE.Group();
+  lantern.add(RW.cyl(0.1,0.1,1.6,0x3a2a18,0,0.9,0,6));
+  var lampBall=new THREE.Mesh(new THREE.SphereGeometry(0.72,12,10),
+    new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84a,emissiveIntensity:2.2}));
+  lantern.add(lampBall);
+  lantern.add(RW.cone(0.95,0.7,0x5a3d22,0,0.85,0,8));
+  lantern.position.set(2.1,2.9,0.9); player.add(lantern);
+  document.getElementById('banner').textContent=
+    'MAIN TASK 3/7 — RAIN SUNSTEP BEFORE THE BELL · 04:30 · 40 SEED AT RISK';
+  document.getElementById('counts').textContent=
+    'WASD WALK · E SAIL-CART · M MAP · 6 DISTRICTS · 18 LANDMARKS · 36 PLOTS · 24 CONTRACTS';
   // rival small in distance racing same way
   npcs[8].fig.position.set(6,7,30); npcs[8].fig.rotation.y=Math.PI/2;
 }
@@ -116,20 +131,27 @@ function animate(){
     player.position.copy(state.player);
     player.rotation.y=state.yaw+Math.PI;
     player.rotation.x=0.14; // leaning into the tow
-    RW.walkPose(player,state.walkT,state.mode==='foot'?0.55:0.08);
+    RW.walkPose(player,state.walkT,state.mode==='foot'?0.62:0.08);
     player.userData.armL.rotation.x=-1.75; player.userData.armR.rotation.x=-1.55;
     player.userData.armL.rotation.z=0.55; player.userData.armR.rotation.z=-0.55; // hands up on lines, elbows out
+    if(shot==='cover'){
+      // face east down the route, back three-quarter to camera: one hand up
+      // on the cloud's kite-lines, lantern arm swinging against the stride
+      player.rotation.y=Math.PI/2; player.rotation.x=0.10;
+      player.userData.armL.rotation.x=-2.05; player.userData.armL.rotation.z=0.35;
+      player.userData.armR.rotation.x=0.55; player.userData.armR.rotation.z=-0.30;
+    }
   }
   // cloud + lines + shadow
   cloud.group.position.copy(state.cloud);
   cloud.group.position.y+=Math.sin(t*0.7)*0.8;
   cloud.group.scale.setScalar(state.split?1.15:1.55);
-  cloud.cone.material.opacity=state.water>0?(state.storm>0?0.46:0.38):0.03;
+  cloud.cone.material.opacity=state.water>0?(shot==='cover'?0.62:(state.storm>0?0.46:0.38)):0.03;
   cloud.rain.visible=state.water>0;
   cloud.rain.position.y=-((t*26)%8);
   cloud.shadow.position.set(state.cloud.x+14,1.6,state.cloud.z+8);
   lines.forEach(function(l,i){
-    var hand=player.position.clone(); hand.y+=7.6; hand.x+=(i?1.4:-1.4);
+    var hand=player.position.clone(); hand.y+=(shot==='cover'?13.5:7.6); hand.x+=(i?1.4:-1.4);
     var top=state.cloud.clone(); top.y-=4; top.x+=(i?7:-7);
     l.geometry.setFromPoints([hand,top]);
   });
@@ -163,8 +185,10 @@ function animate(){
   } else if(shot==='map'){
     camera.position.set(-190,120,210); camera.lookAt(30,8,0);
   } else if(shot==='cover'){
-    // low behind-left of the cart, looking down the route to the Sun-Bell
-    camera.position.set(-124,14,76); camera.lookAt(-16,9,40);
+    // south-west, behind-left of the on-foot Rainwright, looking north-east
+    // down the route: cart beside him, cloud cone + Sun-Bell ahead, river
+    // only a wedge at the right edge
+    camera.position.set(-116,17,70); camera.lookAt(-34,11,28);
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
     var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;

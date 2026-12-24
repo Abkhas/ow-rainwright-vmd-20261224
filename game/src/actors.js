@@ -40,14 +40,14 @@ RW.buildCloud = function(scene){
   });
   // rain cone
   var cone=new THREE.Mesh(new THREE.ConeGeometry(17,44,20,1,true),
-    new THREE.MeshBasicMaterial({color:0x7fc4e8,transparent:true,opacity:0.20,side:THREE.DoubleSide,depthWrite:false}));
+    new THREE.MeshBasicMaterial({color:0x3f9fd8,transparent:true,opacity:0.20,side:THREE.DoubleSide,depthWrite:false}));
   cone.position.y=-26; g.add(cone);
   // rain streaks
   var rainGeo=new THREE.BufferGeometry(); var pts=[];
   for(var i=0;i<700;i++){ var r=Math.sqrt(Math.random())*15, a=Math.random()*Math.PI*2;
     pts.push(Math.cos(a)*r,-6-Math.random()*40,Math.sin(a)*r); }
   rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0x9fdcff,size:1.15,transparent:true,opacity:0.95}));
+  var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfeaff,size:1.7,transparent:true,opacity:0.95}));
   g.add(rain);
   // huge ground shadow blob (plus real shadow)
   var shadow=new THREE.Mesh(new THREE.CircleGeometry(19,24),
