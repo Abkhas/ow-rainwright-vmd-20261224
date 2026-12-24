@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: MIT
+// Boot, camera, input, screenshot states (?shot=cover|map|cart|interior).
+(function(){
+var shot=(location.search.match(/shot=(\w+)/)||[])[1]||'cover';
+document.body.className='shot-'+shot;
+var canvas=document.getElementById('gl');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+var scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xd8c9a8,260,820);
+var camera=new THREE.PerspectiveCamera(58,1,0.1,2000);
+function resize(){ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+// golden-hour light
+var sun=new THREE.DirectionalLight(0xffd9a0,1.75);
+sun.position.set(-260,300,180); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-330; sun.shadow.camera.right=330;
+sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100;
+scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfe0ff,0x8a6a42,0.75));
+var warm=new THREE.PointLight(0xffb84a,1.1,90); warm.position.set(-48,26,150); scene.add(warm);
+
+var anim=RW.buildWorld(scene);
+var state=RW.newState();
+var cloud=RW.buildCloud(scene);
+var cart=RW.buildCart(scene);
+var lift=RW.buildLift(scene);
+RW.buildInterior(scene);
+// player + kite-lines
+var player=RW.figure(0xf2b81e,0xe8a33a,1.12); scene.add(player);
+var lineMat=new THREE.LineBasicMaterial({color:0x3a2a18});
+var lines=[0,1].map(function(){ var g=new THREE.BufferGeometry().setFromPoints(
+  [new THREE.Vector3(),new THREE.Vector3()]); var l=new THREE.Line(g,lineMat); scene.add(l); return l; });
+// NPCs acting in the world
+var npcs=RW.NPCS.map(function(n,i){
+  var d=RW.DISTRICTS[n.home];
+  var fig=RW.figure(n.coat,n.rival?0x7d1c0a:0xc9a86a,n.big?1.35:1.0);
+  fig.position.set(d.x+((i*17)%36)-18,d.y-0.5,d.z+((i*23)%36)-18);
+  scene.add(fig); return {def:n,fig:fig,phase:i*1.7,cx:fig.position.x,cz:fig.position.z};
+});
+var keeper=npcs[0].fig;
+// schedule strip
+document.getElementById('schedule').textContent=
+  RW.SCHEDULE.map(function(s){return s[0]+' '+s[1];}).join('  ·  ');
+// shot staging
+if(shot==='map'){ document.getElementById('mapOverlay').style.display='flex'; }
+if(shot==='interior'){
+  state.inside=true; state.player.set(-48,10,150);
+  keeper.position.set(-57,10.5,140); keeper.rotation.y=0.25;
+  RW.walkPose(keeper,0.7,0.15);
+  keeper.userData.armR.rotation.x=-1.9; // pointing at the price board
+  document.getElementById('dialogue').style.display='block';
+  player.position.set(-37,10.5,157); player.rotation.y=-2.7;
+}
+if(shot==='cart'){
+  state.mode='cart'; state.cartX=-70; state.cartDir=1;
+  state.player.set(-70,4.6,56); state.cloud.set(-86,47,24);
+  state.bannerLock=true; state.contractLock=true; document.getElementById('banner').textContent='SAIL-CART TO LOWMILL 380 m · FARE 2 CHIMES · 16:31';
+  document.getElementById('contract').textContent='MEET MAREN AT LOWMILL 16:40 · STORE LOCKS · −40 SEED IF LATE';
+}
+if(shot==='cover'){
+  state.player.set(-142,17.5,36); state.yaw=1.92; state.pitch=0.18;
+  state.cloud.set(-100,43,4); state.contractLock=true;
+  // rival small in distance racing same way
+  npcs[8].fig.position.set(-38,13.5,-16); npcs[8].fig.rotation.y=Math.PI/2;
+}
+// input
+addEventListener('keydown',function(e){
+  var k=e.key.toLowerCase(); state.keys[k]=true;
+  if(k>='1'&&k<='8') RW.verb(state,+k);
+  if(k==='m'){ var o=document.getElementById('mapOverlay');
+    o.style.display=o.style.display==='flex'?'none':'flex'; }
+  if(k==='h'){ var h=document.getElementById('help');
+    h.style.display=h.style.display==='none'?'block':'none'; }
+  if(k==='e'){
+    if(state.mode==='foot'&&Math.abs(state.player.z-48)<14){ state.mode='cart';
+      if(state.chimes>=2)state.chimes-=2; RW.toast('Aboard the sail-cart — fare 2 chimes'); }
+    else if(state.mode!=='foot'){ state.mode='foot'; RW.toast('Alighted — cloud still in tow'); }
+    else if(Math.hypot(state.player.x+48,state.player.z-40)<30){
+      state.inside=true; document.getElementById('dialogue').style.display='block'; }
+  }
+  if(k==='r'&&state.over) location.reload();
+});
+addEventListener('keyup',function(e){ state.keys[e.key.toLowerCase()]=false; });
+var dragging=false,lx=0,ly=0;
+canvas.addEventListener('pointerdown',function(e){dragging=true;lx=e.clientX;ly=e.clientY;});
+addEventListener('pointerup',function(){dragging=false;});
+addEventListener('pointermove',function(e){ if(!dragging)return;
+  state.yaw-=(e.clientX-lx)*0.005; state.pitch=Math.max(0.05,Math.min(0.85,state.pitch+(e.clientY-ly)*0.004));
+  lx=e.clientX; ly=e.clientY; });
+[0,1,2].forEach(function(i){ document.getElementById('card'+i)
+  .addEventListener('click',function(){RW.decide(state,i);}); });
+
+var clock=new THREE.Clock(), t=0, frame=0;
+function animate(){
+  requestAnimationFrame(animate);
+  var dt=Math.min(clock.getDelta(),0.05); t+=dt; frame++;
+  if(shot!=='play') dt=0; // staged stills stay composed
+  RW.stepGame(state,dt,{lift:lift});
+  // player figure
+  if(shot!=='interior'){
+    player.position.copy(state.player);
+    player.rotation.y=state.yaw+Math.PI;
+    player.rotation.x=0.14; // leaning into the tow
+    RW.walkPose(player,state.walkT,state.mode==='foot'?0.55:0.08);
+    player.userData.armL.rotation.x=-2.45; player.userData.armR.rotation.x=-2.2; // hands up on lines
+  }
+  // cloud + lines + shadow
+  cloud.group.position.copy(state.cloud);
+  cloud.group.position.y+=Math.sin(t*0.7)*0.8;
+  cloud.group.scale.setScalar(state.split?0.78:1);
+  cloud.cone.material.opacity=state.water>0?(state.storm>0?0.34:0.20):0.03;
+  cloud.rain.visible=state.water>0;
+  cloud.rain.position.y=-((t*26)%8);
+  cloud.shadow.position.set(state.cloud.x+14,1.6,state.cloud.z+8);
+  lines.forEach(function(l,i){
+    var hand=player.position.clone(); hand.y+=7.6; hand.x+=(i?1.4:-1.4);
+    var top=state.cloud.clone(); top.y-=4; top.x+=(i?7:-7);
+    l.geometry.setFromPoints([hand,top]);
+  });
+  // cart + lift
+  cart.group.position.set(state.cartX,1.4,56);
+  cart.group.rotation.y=state.cartDir>0?0:Math.PI;
+  cart.sail.rotation.x=Math.sin(t*1.6)*0.06; cart.flag.rotation.y=Math.sin(t*5)*0.35;
+  var lp=lift.a.clone().lerp(lift.b,state.liftT);
+  lift.cabin.position.set(lp.x,lp.y+9.5,lp.z);
+  // NPCs walk their yards; rival races east
+  npcs.forEach(function(n,i){
+    if(shot==='interior'&&i===0) return;
+    if(n.def.rival&&shot!=='cover'){
+      n.fig.position.x=-60+((state.rivalT*22)%260); n.fig.position.z=-14;
+      n.fig.position.y=15; n.fig.rotation.y=Math.PI/2; RW.walkPose(n.fig,t*10,0.7); return;
+    }
+    if(n.def.rival) { RW.walkPose(n.fig,t*10,0.7); return; }
+    var a=t*0.22+n.phase;
+    n.fig.position.x=n.cx+Math.cos(a)*9; n.fig.position.z=n.cz+Math.sin(a)*9;
+    n.fig.rotation.y=-a; RW.walkPose(n.fig,t*7+n.phase,0.45);
+  });
+  anim.windmills.forEach(function(w){w.rotation.z+=dt*0.9+0.004;});
+  anim.wheels.forEach(function(w){w.rotation.z+=dt*0.7+0.003;});
+  anim.banners.forEach(function(b,i){b.rotation.y=Math.sin(t*3.2+i)*0.28;});
+  if(frame%20===0) RW.refreshPlots();
+  // camera
+  if(shot==='interior'){
+    camera.position.set(-27,19,167); camera.lookAt(-55,13.5,137);
+  } else if(shot==='cart'){
+    camera.position.set(state.cartX-18,19,102); camera.lookAt(state.cartX+24,12,48);
+  } else if(shot==='map'){
+    camera.position.set(-190,120,210); camera.lookAt(30,8,0);
+  } else {
+    var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
+    camera.position.copy(state.player).add(back.clone().multiplyScalar(-23));
+    camera.position.y=state.player.y+10+state.pitch*12;
+    camera.lookAt(state.player.x+back.x*30,state.player.y+3.5,state.player.z+back.z*30);
+  }
+  if(frame<40||frame%6===0){
+    RW.drawMap(document.getElementById('minimap'),state,false);
+    if(document.getElementById('mapOverlay').style.display==='flex')
+      RW.drawMap(document.getElementById('bigmap'),state,true);
+  }
+  RW.updateLabels(camera,state);
+  renderer.render(scene,camera);
+  if(frame===3) document.title='READY '+shot;
+}
+animate();
+})();

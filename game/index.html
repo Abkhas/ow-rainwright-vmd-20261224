@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en"><head><meta charset="utf-8">
+<title>RAINWRIGHT — THE CLOUD SHEPHERD</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="banner">04:30 TO THE SUN-BELL — SUNSTEP LOSES 40 SEED</div>
+<div id="cards">
+  <div class="card sel" id="card0"><b>RAIN HERE NOW</b><span class="price free">FREE</span><small>saves Mill Terrace · 18 seed</small></div>
+  <div class="card" id="card1"><b>TOW TO SUNSTEP 640 m</b><span class="price risk">−40 SEED</span><small>if dry at the bell · ridge wind may tear</small></div>
+  <div class="card" id="card2"><b>BUY A GUST</b><span class="price">6 CHIMES</span><small>instant push · cloud holds together</small></div>
+</div>
+<div id="chip">CLOUD-WATER 62% · CHIMES 14</div>
+<div id="contract">CONTRACT 7/24 · Rain for Sunstep · 640 m · pays 30 chimes</div>
+<div id="counts">6 DISTRICTS · 18 LANDMARKS · 36 SEED PLOTS · 24 CONTRACTS · 9 NPCS · 3 WAYS TO TRAVEL</div>
+<canvas id="minimap" width="190" height="118"></canvas>
+<div id="meet">WIND TURNS 16:20 · MEET THE SEED-KEEPER AT LOWMILL 16:40 · 380 m</div>
+<div id="toast"></div>
+<div id="mapOverlay">
+  <h1>THE VALLEY OF ONE CLOUD</h1>
+  <canvas id="bigmap" width="880" height="292"></canvas>
+  <div id="planner">
+    <div class="plan good"><b>SAIL-CART</b><span class="price">2 CHIMES</span><small>departs 16:00 · arrives Lowmill 16:31 ✓ store open</small></div>
+    <div class="plan bad"><b>TOW ON FOOT</b><span class="price free">FREE</span><small>arrives 16:47 ✗ LATE — store locked, −40 seed</small></div>
+    <div class="plan"><b>ROPE-LIFT + CART</b><span class="price">4 CHIMES</span><small>arrives 16:36 ✓ cloud in tow overhead</small></div>
+  </div>
+  <div id="schedule"></div>
+  <div id="proof">CLOUD-WATER 62% · CHIMES 14 · CONTRACT: Rain for Sunstep, 640 m, pays 30 chimes, expires at the bell</div>
+</div>
+<div id="dialogue">
+  <div id="dlgName">MAREN THE SEED-KEEPER · LOWMILL SEED-STORE · locks 16:40</div>
+  <div id="dlgText">“Your cloud is thinning, Rainwright. Sunstep cracks at the bell — 40 seed, gone. I can sell you a gust, or you tow her over the ridge yourself.”</div>
+  <div id="dlgChoices">
+    <div class="card sel"><b>BUY A GUST</b><span class="price">6 CHIMES</span><small>instant push · cloud holds</small></div>
+    <div class="card"><b>TOW IT YOURSELF</b><span class="price free">FREE</span><small>risk −40 seed if Sunstep is dry</small></div>
+  </div>
+</div>
+<div id="help">WASD walk · drag look · Shift run · E board / talk · 1–8 cloud verbs · M valley map · H help</div>
+<script src="vendor/three.min.js"></script>
+<script src="src/data.js"></script>
+<script src="src/world.js"></script>
+<script src="src/actors.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/game.js"></script>
+<script src="src/main.js"></script>
+</body></html>
