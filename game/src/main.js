@@ -96,7 +96,7 @@ if(shot==='cover'){
   document.getElementById('banner').textContent='04:30 TO THE SUN-BELL';
   document.getElementById('compass').innerHTML='<span id="compassMark">\u25c6 SUN-BELL 640 m \u2192</span>';
   document.getElementById('counts').textContent=
-    '1.1 km\u00b2 VALLEY \u00b7 18 LANDMARKS \u00b7 36 PLOTS \u00b7 24 CONTRACTS'; // polish15 footer scale line
+    'THE RAINED LANE STAYS GREEN \u00b7 1.1 km\u00b2 \u00b7 18 LANDMARKS \u00b7 36 PLOTS \u00b7 24 CONTRACTS'; // polish16 irreversibility + scale
   // polish8 depth in-world (verdict: depth "asserted in counters and a modal
   // panel rather than shown in world interaction"): rival Vey racing the same
   // route ahead, farmer Pell hoeing a cracked thirsty plot beside the road.

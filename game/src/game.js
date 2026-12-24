@@ -27,9 +27,14 @@ RW.verb = function(state,n){
 };
 RW.decide = function(state,i){
   document.querySelectorAll('#cards .card').forEach(function(c,j){c.classList.toggle('sel',i===j);});
-  if(i===0){ state.anchored=true; RW.toast('RAIN HERE — Mill Terrace saved, Sunstep keeps cracking'); }
-  if(i===1){ state.anchored=false; RW.toast('TOWING TO SUNSTEP 640 m — ridge wind may tear her'); }
-  if(i===2){ RW.verb(state,5); }
+  state.route=i; // polish16: the fork IS the route choice, priced in min + m
+  if(i===0){ state.anchored=false; state.greenLane=true;
+    RW.toast('GREEN LANE — 6 min, saves 210 m a trip; rained lane stays green forever'); }
+  if(i===1){ state.anchored=false; state.greenLane=false;
+    RW.toast('RIDGE TOW — 9 min, saves 310 m; ridge wind may tear her, −40 seed'); }
+  if(i===2){ state.anchored=true; state.greenLane=false;
+    if(state.chimes>=2) state.chimes-=2;
+    RW.toast('CANAL CART — 3 min, saves nothing; cloud left behind, plots dry'); }
 };
 RW.stepGame = function(state,dt,refs){
   if(state.over) return;
@@ -83,6 +88,7 @@ RW.stepGame = function(state,dt,refs){
   RW.PLOTS.forEach(function(p){
     var d=Math.hypot(p.x-state.cloud.x,p.z-state.cloud.z);
     if(d<30&&state.water>0) p.moisture=Math.min(1,p.moisture+rate*(1-d/34));
+    else if(state.greenLane&&p.district<=3) p.moisture=Math.max(0.62,p.moisture-dt*0.0002); // rained lane never dries back
     else p.moisture=Math.max(0.04,p.moisture-dt*0.0016);
   });
   state.water=Math.max(0,state.water-dt*(state.drizzle?0.10:0.22));

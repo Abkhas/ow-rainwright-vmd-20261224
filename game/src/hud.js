@@ -97,15 +97,20 @@ RW.drawMap = function(cv,state,big){
   ctx.strokeStyle='#c9a86a'; ctx.lineWidth=big?11:5; ctx.beginPath();
   ctx.moveTo(0,sz(56)); ctx.lineTo(sx(150),sz(56));
   ctx.quadraticCurveTo(sx(185),sz(40),sx(206),sz(-8)); ctx.stroke();
-  ctx.strokeStyle='#e86a12'; ctx.lineWidth=big?7:3.5; ctx.beginPath();
-  ctx.moveTo(sx(state.player.x),sz(56)); ctx.lineTo(sx(150),sz(56));
-  ctx.quadraticCurveTo(sx(185),sz(40),sx(206),sz(-8)); ctx.stroke();
+  // polish16: the same three priced routes as the terrain ribbons + fork
+  [['#2fae4e',0],['#e86a12',1],['#1493b8',2]].forEach(function(rc){
+    ctx.strokeStyle=rc[0]; ctx.lineWidth=big?7:3.5; ctx.beginPath();
+    RW.ROUTES[rc[1]].pts.forEach(function(p,pi2){
+      if(pi2===0) ctx.moveTo(sx(p[0]),sz(p[1])); else ctx.lineTo(sx(p[0]),sz(p[1])); });
+    ctx.stroke(); });
   ctx.fillStyle='#ffd23a';
   for(var ri=0;ri<=8;ri++){ var rt=ri/8;
     ctx.beginPath(); ctx.arc(sx(-120+rt*300),sz(56)-((rt>0.82)?(rt-0.82)*160:0),big?3.6:2,0,7); ctx.fill(); }
   if(big){ ctx.fillStyle='#5a3d22'; ctx.font='bold 17px Georgia';
     ctx.fillText('SAIL-CART ROAD · fare 2 chimes',W*0.30,sz(56)+24);
-    ctx.fillStyle='#7d2c08'; ctx.fillText('ROUTE TO SUNSTEP 640 m',W*0.52,sz(56)-14); }
+    ctx.fillStyle='#1d7a34'; ctx.fillText('1 GREEN LANE 6 MIN · SAVES 210 m · STAYS GREEN',W*0.34,sz(20));
+    ctx.fillStyle='#7d2c08'; ctx.fillText('2 RIDGE TOW 9 MIN · SAVES 310 m',W*0.52,sz(56)-14);
+    ctx.fillStyle='#0b6a8a'; ctx.fillText('3 CANAL CART 3 MIN · SAVES NOTHING',W*0.40,sz(84)); }
   // the Sun-Bell arch at Sunstep's east edge
   var bx=sx(214), by=sz(-18);
   ctx.strokeStyle='#8c4a2a'; ctx.lineWidth=big?6:3; ctx.beginPath();

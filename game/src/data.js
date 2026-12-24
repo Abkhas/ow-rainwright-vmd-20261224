@@ -53,6 +53,13 @@ RW.VERBS = [
   ['Tow','free'],['Anchor','free'],['Split','3 chimes'],['Release','free'],
   ['Gust','6 chimes'],['Shade','free'],['Storm','10 chimes'],['Drizzle','free'],
 ];
+// polish16: three priced roads to Sunstep, drawn on terrain + map alike.
+// Choosing one is the loop: minutes + metres saved + a permanent state change.
+RW.ROUTES = [
+ { name:'GREEN LANE', mins:6, saves:210, pts:[[-160,64],[-118,60],[-82,46],[-40,34],[10,26],[66,18],[124,10],[172,-2],[206,-14]] },
+ { name:'RIDGE TOW',  mins:9, saves:310, pts:[[-150,56],[-60,56],[30,56],[110,52],[160,32],[206,-14]] },
+ { name:'CANAL CART', mins:3, saves:0,   pts:[[-150,66],[-60,76],[40,78],[130,74],[182,44],[206,-14]] },
+];
 RW.SCHEDULE = [
   ['15:40','Wind front from the west'],['16:00','Sail-cart departs Lowmill'],
   ['16:20','Wind turns — ridge gust'],['16:40','Seed-keeper locks the store'],

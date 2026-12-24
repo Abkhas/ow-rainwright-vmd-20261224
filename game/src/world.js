@@ -169,6 +169,35 @@ RW.buildWorld = function(scene){
       disc2.receiveShadow=true; scene.add(disc2);
     }
   });
+  // polish16 DRAWN ROUTES (verdict lever: 'no drawn route', no route-trade-off
+  // loop shown): three priced roads branch from the hero to the Sun-Bell on
+  // the terrain itself — green lane (rained, stays green), orange ridge tow,
+  // teal canal cart — matching the fork cards and the valley map exactly.
+  var routeCols=[0x8ef03a,0xe86a1a,0x1493b8], routeGlow=[0x4da812,0xc85408,0x0b6a8a]; // lime lane pops off grass
+  RW.ROUTES.forEach(function(R,ri2){
+    var mat=new THREE.MeshStandardMaterial({color:routeCols[ri2],
+      emissive:routeGlow[ri2],emissiveIntensity:0.88,roughness:0.65});
+    for(var pi=0;pi<R.pts.length-1;pi++){
+      var A=R.pts[pi],B=R.pts[pi+1];
+      var dx=B[0]-A[0],dz=B[1]-A[1],len=Math.hypot(dx,dz);
+      var under=new THREE.Mesh(new THREE.BoxGeometry(len,0.5,(ri2===0?9.6:(ri2===1?8.4:6.8))+2.6),
+        new THREE.MeshStandardMaterial({color:0x3a2a14,roughness:1}));
+      under.position.set((A[0]+B[0])/2,ri2===0?7.2:3.25,(A[1]+B[1])/2);
+      under.rotation.y=-Math.atan2(dz,dx); scene.add(under);
+      var seg=new THREE.Mesh(new THREE.BoxGeometry(len,0.7,ri2===0?9.6:(ri2===1?8.4:6.8)),mat);
+      seg.position.set((A[0]+B[0])/2,ri2===0?7.45:3.45,(A[1]+B[1])/2);
+      seg.rotation.y=-Math.atan2(dz,dx); seg.receiveShadow=true; scene.add(seg);
+      // chevron discs marching east: direction of travel reads at 384px
+      for(var ci=1;ci<=3;ci++){
+        var disc=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,0.85,3),
+          new THREE.MeshStandardMaterial({color:0xfff3d6,emissive:routeGlow[ri2],emissiveIntensity:0.35}));
+        disc.position.set(A[0]+dx*ci/4,ri2===0?7.6:3.35,A[1]+dz*ci/4);
+        disc.rotation.y=-Math.atan2(dz,dx)+Math.PI/2; scene.add(disc);
+      }
+    }
+    var end=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,0.9,16),mat);
+    end.position.set(206,3.2,-14); scene.add(end);
+  });
   // valley floor + river
   // polish9 terrain gradient: dark rich foreground -> warm hazed distance
   var floorGeo=new THREE.PlaneGeometry(620,300,72,36);
