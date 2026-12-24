@@ -61,13 +61,45 @@ RW.buildCart = function(scene){
   g.add(RW.box(9,1.2,4.6,0x8a5a2b,0,2.2,0));
   g.add(RW.box(9,1.6,0.4,0xa8763e,0,3.4,2.2)); g.add(RW.box(9,1.6,0.4,0xa8763e,0,3.4,-2.2));
   [[-3.4,2.4],[3.4,2.4],[-3.4,-2.4],[3.4,-2.4]].forEach(function(w){
-    var wheel=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.32,8,16),RW.mat(0x5a3d22));
-    wheel.position.set(w[0],1.5,w[1]); wheel.castShadow=true; g.add(wheel);
+    var wheel=new THREE.Mesh(new THREE.TorusGeometry(1.9,0.38,8,18),RW.mat(0x5a3d22));
+    wheel.position.set(w[0],1.9,w[1]); wheel.castShadow=true; g.add(wheel);
+    var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.5,10),RW.mat(0xf0b83a));
+    hub.rotation.x=Math.PI/2; hub.position.set(w[0],1.9,w[1]); g.add(hub);
   });
   g.add(RW.cyl(0.22,0.3,13,0x7a5a34,0,8.5,0,7));
-  var sail=RW.box(7.5,9,0.18,0xf6ead0,0,9.5,0); g.add(sail);
-  var stripe=RW.box(7.5,2.2,0.22,0xd8543a,0,12.4,0); g.add(stripe);
-  var flag=RW.box(3.2,1.3,0.12,0xe8a33a,1.8,15.4,0); g.add(flag);
+  var sail=RW.box(8.6,10,0.18,0xf6ead0,0,9.8,0);
+  sail.material=new THREE.MeshStandardMaterial({color:0xf6ead0,roughness:0.85,
+    emissive:0x8a6a3a,emissiveIntensity:0.38}); g.add(sail);
+  var belly=RW.box(6.4,8.2,0.16,0xfff6e0,0.4,9.4,0.5); belly.rotation.y=0.16;
+  belly.material=new THREE.MeshStandardMaterial({color:0xfff6e0,roughness:0.85,
+    emissive:0x9a7a44,emissiveIntensity:0.42}); g.add(belly);
+  var stripe=RW.box(8.6,2.4,0.22,0xd8543a,0,13.2,0.72); g.add(stripe);
+  var stripe2=RW.box(8.6,1.1,0.22,0x2e9db8,0,6.2,0.72); g.add(stripe2);
+  var sunMark=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,0.24,18),
+    new THREE.MeshStandardMaterial({color:0xf0b83a,emissive:0xb87a10,emissiveIntensity:0.7}));
+  sunMark.rotation.x=Math.PI/2; sunMark.position.set(-2.4,9.9,0.78); g.add(sunMark);
+  var flag=RW.box(3.6,1.4,0.12,0xe8a33a,2,15.6,0); g.add(flag);
+  // rigging mast-top -> bow/stern, bow lantern, driver bench: a vehicle under way
+  var rigMat=new THREE.LineBasicMaterial({color:0x3a2a18});
+  [[4.6,3.2],[-4.6,3.2]].forEach(function(p){
+    var rg=new THREE.BufferGeometry().setFromPoints(
+      [new THREE.Vector3(0,15,0),new THREE.Vector3(p[0],p[1],0)]);
+    g.add(new THREE.Line(rg,rigMat));
+  });
+  var bowLamp=new THREE.Mesh(new THREE.SphereGeometry(0.62,10,8),
+    new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xff9a1e,emissiveIntensity:1.8}));
+  bowLamp.position.set(5,4.4,0); g.add(bowLamp);
+  g.add(RW.box(2.2,0.5,3.6,0x6b4a2a,3.4,3.6,0));
+  // dust trail + wind streaks behind the wheels: speed you can see in a still
+  for(var di=0;di<7;di++){
+    var dust=new THREE.Mesh(new THREE.SphereGeometry(0.8+di*0.3,10,8),
+      new THREE.MeshStandardMaterial({color:0xe8d2a8,transparent:true,opacity:0.38-di*0.04,roughness:1}));
+    dust.position.set(-5.2-di*1.7,0.9+di*0.28,(di%2?2.3:-2.3)); dust.scale.y=0.5; g.add(dust);
+  }
+  for(var wi=0;wi<4;wi++){
+    var streak=RW.box(3.6-wi*0.5,0.09,0.09,0xffffff,-7.5-wi*1.3,5+wi*2.1,2.9);
+    streak.castShadow=false; g.add(streak);
+  }
   for(var i=0;i<5;i++) g.add(RW.cyl(0.8,0.95,1.6,0xc9a86a,-3+i*1.7,3.6,-1.1,8)); // seed sacks
   scene.add(g);
   return {group:g,sail:sail,flag:flag};

@@ -77,7 +77,10 @@ body.shot-cover .card b{font-size:15px}
 body.shot-cover .card .price{font-size:31px;margin-right:0}
 body.shot-cover .card small{font-size:12.5px}
 body.shot-cover #counts{bottom:8px;font-size:15px;padding:4px 14px;border-width:1.5px}
-body.shot-cover #minimap{width:138px;height:85px;bottom:126px;right:12px;opacity:.96}
+body.shot-cover #minimap{display:none} /* polish6: map shot proves the map; cover is the drive */
+body.shot-cover #cards{bottom:38px}
+body.shot-cover .card{padding:4px 12px 5px}
+body.shot-cover .card .price{font-size:28px}
 /* cart shot: banner + compass + contract only, vehicle/scene dominate */
 body.shot-cart #chip,body.shot-cart #counts,body.shot-cart #sunbell{display:none}
 body.shot-cart #banner{top:8px;font-size:23px;padding:5px 18px;border-width:2px}

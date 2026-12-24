@@ -65,13 +65,18 @@ if(shot==='cart'){
   document.getElementById('compassMark').textContent='◆ LOWMILL 380 m';
 }
 if(shot==='cover'){
-  state.player.set(-142,17.5,36); state.yaw=1.92; state.pitch=0.10;
-  state.cloud.set(-56,55,-22); cloud.group.scale.setScalar(1.55); state.contractLock=true;
-  // polish5: acting vehicle legible in-frame — sail-cart large on the road, right foreground
-  state.cartX=-62; cart.group.scale.setScalar(1.4);
-  player.scale.setScalar(1.28);
+  // polish6: cover ON the sail-cart DRIVING the orange route — Rainwright
+  // aboard at the bow holding the cloud's kite-lines, sail full, dust trail,
+  // route ribbon running ahead under the wheels to the Sun-Bell.
+  state.mode='cart'; state.cartX=-95; state.cartDir=1;
+  cart.group.scale.setScalar(1.6);
+  state.player.set(-88.4,6.2,60.8); state.yaw=-1.35; state.pitch=0.10;
+  state.cloud.set(2,42,-6); cloud.group.scale.setScalar(1.5); state.contractLock=true;
+  state.bannerLock=true;
+  player.scale.setScalar(1.6);
+  document.getElementById('banner').textContent='SAIL-CART TO SUNSTEP — 04:30 TO THE SUN-BELL · 40 SEED AT RISK';
   // rival small in distance racing same way
-  npcs[8].fig.position.set(-38,13.5,-16); npcs[8].fig.rotation.y=Math.PI/2;
+  npcs[8].fig.position.set(6,7,30); npcs[8].fig.rotation.y=Math.PI/2;
 }
 // input
 addEventListener('keydown',function(e){
@@ -157,6 +162,9 @@ function animate(){
     camera.position.set(state.cartX-18,14,86); camera.lookAt(state.cartX+24,10,44);
   } else if(shot==='map'){
     camera.position.set(-190,120,210); camera.lookAt(30,8,0);
+  } else if(shot==='cover'){
+    // low behind-left of the cart, looking down the route to the Sun-Bell
+    camera.position.set(-124,14,76); camera.lookAt(-16,9,40);
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
     var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;
