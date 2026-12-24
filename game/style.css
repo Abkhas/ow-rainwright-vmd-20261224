@@ -61,6 +61,35 @@ body.shot-interior #minimap,body.shot-interior #counts,body.shot-interior #help{
 body.shot-cart #cards{display:none}
 body.shot-cover #contract{display:none}
 body.shot-map #compass,body.shot-interior #compass,body.shot-map #sunbell,body.shot-interior #sunbell{display:none}
-body.shot-cover #chip small{display:none}
 body.shot-cover #labels{display:none}
-body.shot-cover #chip{top:98px;font-size:18px;padding:8px 14px}
+/* polish5 scene-first: cover = banner + compass + ONE decision bar + counts.
+   Chip/sun-bell label removed (compass names SUN-BELL 640 m); scene ~75%. */
+body.shot-cover #chip,body.shot-cover #sunbell{display:none}
+body.shot-cover #banner{top:8px;font-size:23px;padding:5px 18px;border-width:2px}
+body.shot-cover #compass{top:47px;font-size:13.5px;padding:3px 13px;letter-spacing:1.6px}
+body.shot-cover #cards{bottom:40px;gap:0;background:rgba(38,26,14,.78);
+ border:2px solid #c9a86a;border-radius:12px;padding:2px 4px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+body.shot-cover .card{background:transparent;border:none;box-shadow:none;
+ min-width:214px;padding:5px 12px 6px;border-radius:0}
+body.shot-cover .card+.card{border-left:1px solid rgba(201,168,106,.55)}
+body.shot-cover .card.sel{background:rgba(240,184,58,.16);border-radius:9px}
+body.shot-cover .card b{font-size:15px}
+body.shot-cover .card .price{font-size:31px;margin-right:0}
+body.shot-cover .card small{font-size:12.5px}
+body.shot-cover #counts{bottom:8px;font-size:15px;padding:4px 14px;border-width:1.5px}
+body.shot-cover #minimap{width:138px;height:85px;bottom:126px;right:12px;opacity:.96}
+/* cart shot: banner + compass + contract only, vehicle/scene dominate */
+body.shot-cart #chip,body.shot-cart #counts,body.shot-cart #sunbell{display:none}
+body.shot-cart #banner{top:8px;font-size:23px;padding:5px 18px;border-width:2px}
+body.shot-cart #compass{top:47px;font-size:13.5px;padding:3px 13px}
+body.shot-cart #contract{top:78px;right:12px;font-size:14.5px;padding:5px 11px}
+body.shot-cart #minimap{width:138px;height:85px;bottom:14px;right:12px}
+/* map/interior: shrink text furniture, keep proof legible */
+#schedule{font-size:12.5px}
+#mapOverlay{padding:12px;gap:8px}
+#mapOverlay h1{font-size:29px}
+.plan{min-width:242px;padding:6px 12px}
+#proof{font-size:15.5px}
+#dialogue{width:690px;bottom:24px;padding:10px 16px}
+#dlgText{font-size:18.5px}
+#dlgChoices .card{min-width:200px;padding:6px 10px}

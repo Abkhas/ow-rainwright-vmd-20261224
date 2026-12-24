@@ -58,10 +58,27 @@ RW.buildWorld = function(scene){
   // route lanterns: glowing gold orbs on posts, player -> Sunstep (the tracked route)
   for(var ri=2;ri<=16;ri++){
     var rt=ri/16, rx=-128+rt*300, rz=24-rt*70+Math.sin(rt*5.2)*14, ry=24+Math.sin(rt*Math.PI)*10;
-    scene.add(RW.cyl(0.22,0.3,ry-8,0x6b4a2a,rx,(ry+8)/2-4,rz,6));
-    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.85,10,8),
-      new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xff9a1e,emissiveIntensity:1.5}));
+    scene.add(RW.cyl(0.3,0.4,ry-8,0x6b4a2a,rx,(ry+8)/2-4,rz,6));
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(1.15,10,8),
+      new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xff9a1e,emissiveIntensity:1.7}));
     orb.position.set(rx,ry,rz); scene.add(orb);
+  }
+  // polish5: GIANT glowing orange route ribbon on the ground, player -> Sun-Bell.
+  // The tracked route must read at 384px: wide, emissive, chevron discs at joints.
+  var routePts=[[-140,20.4,35],[-104,17.2,28],[-48,13.6,20],[2,14.6,-8],
+    [62,17.6,-14],[132,23.2,8],[196,26.5,-15]];
+  var routeMat=new THREE.MeshStandardMaterial({color:0xe86a12,emissive:0xb84a08,
+    emissiveIntensity:0.85,roughness:0.6});
+  for(var rp=0;rp<routePts.length-1;rp++){
+    var A=routePts[rp],B=routePts[rp+1];
+    var dx=B[0]-A[0],dz=B[2]-A[2],len=Math.hypot(dx,dz);
+    var seg=new THREE.Mesh(new THREE.BoxGeometry(len,0.5,4.6),routeMat);
+    seg.position.set((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);
+    seg.rotation.y=-Math.atan2(dz,dx); seg.rotation.z=Math.atan2(B[1]-A[1],len);
+    seg.receiveShadow=true; scene.add(seg);
+    var disc=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,0.55,14),
+      new THREE.MeshStandardMaterial({color:0xffb03a,emissive:0xd87a10,emissiveIntensity:1.0}));
+    disc.position.set(B[0],B[1]+0.1,B[2]); scene.add(disc);
   }
   // valley floor + river
   var floor=RW.box(620,4,300,0x6f9e3e,0,-4,0); floor.castShadow=false; scene.add(floor);

@@ -21,7 +21,7 @@ sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-330; sun.shadow.camera.right=330;
 sun.shadow.camera.top=330; sun.shadow.camera.bottom=-330; sun.shadow.camera.far=1100;
 scene.add(sun);
-var hemi=new THREE.HemisphereLight(0x9fd0ff,0x6a4a26,0.55); scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0x9fd0ff,0x6a4a26,0.72); scene.add(hemi);
 var warm=new THREE.PointLight(0xffb84a,1.1,90); warm.position.set(-48,26,150); scene.add(warm);
 
 var anim=RW.buildWorld(scene);
@@ -66,7 +66,10 @@ if(shot==='cart'){
 }
 if(shot==='cover'){
   state.player.set(-142,17.5,36); state.yaw=1.92; state.pitch=0.10;
-  state.cloud.set(-64,52,-14); cloud.group.scale.setScalar(1.45); state.contractLock=true;
+  state.cloud.set(-56,55,-22); cloud.group.scale.setScalar(1.55); state.contractLock=true;
+  // polish5: acting vehicle legible in-frame — sail-cart large on the road, right foreground
+  state.cartX=-62; cart.group.scale.setScalar(1.4);
+  player.scale.setScalar(1.28);
   // rival small in distance racing same way
   npcs[8].fig.position.set(-38,13.5,-16); npcs[8].fig.rotation.y=Math.PI/2;
 }
@@ -115,7 +118,7 @@ function animate(){
   // cloud + lines + shadow
   cloud.group.position.copy(state.cloud);
   cloud.group.position.y+=Math.sin(t*0.7)*0.8;
-  cloud.group.scale.setScalar(state.split?1.1:1.45);
+  cloud.group.scale.setScalar(state.split?1.15:1.55);
   cloud.cone.material.opacity=state.water>0?(state.storm>0?0.46:0.38):0.03;
   cloud.rain.visible=state.water>0;
   cloud.rain.position.y=-((t*26)%8);
@@ -156,10 +159,11 @@ function animate(){
     camera.position.set(-190,120,210); camera.lookAt(30,8,0);
   } else {
     var back=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
-    camera.position.copy(state.player).add(back.clone().multiplyScalar(-21));
-    camera.position.x+=back.z*3.5; camera.position.z-=back.x*3.5;
-    camera.position.y=state.player.y+9+state.pitch*12;
-    camera.lookAt(state.player.x+back.x*36,state.player.y+8,state.player.z+back.z*36);
+    var camD=shot==='cover'?20:21, camSide=shot==='cover'?-5.5:3.5;
+    camera.position.copy(state.player).add(back.clone().multiplyScalar(-camD));
+    camera.position.x+=back.z*camSide; camera.position.z-=back.x*camSide;
+    camera.position.y=state.player.y+(shot==='cover'?7.5:9)+state.pitch*12;
+    camera.lookAt(state.player.x+back.x*40,state.player.y+7,state.player.z+back.z*40);
   }
   if(frame<40||frame%6===0){
     RW.drawMap(document.getElementById('minimap'),state,false);
@@ -167,14 +171,7 @@ function animate(){
       RW.drawMap(document.getElementById('bigmap'),state,true);
   }
   RW.updateLabels(camera,state);
-  var sb=document.getElementById('sunbell');
-  if(shot==='cover'){
-    var bv=new THREE.Vector3(214,132,-18).project(camera);
-    if(bv.z<1&&Math.abs(bv.x)<1.05&&bv.y<1.05){ sb.style.display='block';
-      sb.style.left=((bv.x*0.5+0.5)*innerWidth)+'px';
-      sb.style.top=Math.max(112,(-bv.y*0.5+0.5)*innerHeight)+'px';
-    } else sb.style.display='none';
-  }
+  document.getElementById('sunbell').style.display='none';
   renderer.render(scene,camera);
   if(frame===3) document.title='READY '+shot;
 }
